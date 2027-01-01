@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { connection } from "next/server";
 import { requireAdmin, type AuthenticatedAdmin } from "@/lib/auth/admin";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,6 +15,9 @@ async function AdminFrameInner({
   description,
   children,
 }: AdminPageFrameProps) {
+  // Defer session checks and admin queries to request time under Cache Components
+  // so @supabase/ssr auth internals (Date.now) never run during prerender validation.
+  await connection();
   const admin = await requireAdmin();
   const content = await children(admin);
 
