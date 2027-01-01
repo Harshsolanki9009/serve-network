@@ -1,14 +1,25 @@
 import type { AvailabilityStatus } from "@/types/marketplace";
 
-export const SITE_NAME = "Serve Network";
-export const SITE_TAGLINE = "Your Digital World. One Marketplace.";
-export const SITE_SUPPORTING_TAGLINE =
-  "Premium Digital Products & Services at Affordable Prices.";
+export const SITE_NAME = "SERVE NETWORK";
+export const SITE_DISPLAY_NAME = "Serve Network";
+export const SITE_TAGLINE = "Your One-Stop Digital Store";
+export const HERO_HEADING = "Everything Digital, All in One Place.";
 export const HERO_SUPPORTING_TEXT =
-  "Discover premium software, subscriptions, AI tools and digital services in one convenient place.";
+  "Explore Premium Digital Tools, Entertainment, AI Subscriptions and Online Learning.";
+export const SITE_SUPPORTING_TAGLINE = HERO_SUPPORTING_TEXT;
 
 export const ABOUT_DESCRIPTION =
-  "Serve Network is a digital marketplace offering software subscriptions, premium digital services, AI tools, productivity solutions, and developer APIs. We aim to make digital products accessible through transparent pricing, clear plans, and reliable customer support.";
+  "Serve Network is your one-stop digital marketplace for software subscriptions, OTT & music plans, design & editing utilities, AI productivity tools, and online learning resources—backed by clear pricing, WhatsApp order enquiries, and dedicated customer support.";
+
+export const DEFAULT_SUPPORT_EMAIL = "lodhiboss99@gmail.com";
+export const DEFAULT_COMMUNITY_INVITE_URL =
+  "https://chat.whatsapp.com/EDmcyXkPnOK26Oe62BN2Pu?s=cl&p=a&iam=2";
+export const DEFAULT_COMMUNITY_QR_IMAGE = "/images/whatsapp-community-qr.jpg";
+export const DEFAULT_WHATSAPP_SUPPORT_CHAT_URL =
+  "https://wa.me/message/PWS4KUFR5FVXM1?src=qr";
+export const DEFAULT_WHATSAPP_SUPPORT_QR_IMAGE =
+  "/images/whatsapp-support-qr.png";
+export const OFFICIAL_LOGO_IMAGE = "/images/serve-network-logo.jpg";
 
 export const PRIMARY_NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -26,20 +37,19 @@ export const LEGAL_NAV_LINKS = [
 ] as const;
 
 export const COMPLIANCE_DISCLOSURE =
-  "Serve Network lists only authorized digital products, subscriptions, and API plans. Third-party brand names and trademarks belong to their respective owners and do not imply official partnership or endorsement unless documented authorization exists.";
+  "Serve Network displays catalog plans managed by the store administrator. Unverified draft listings require licensing and distribution confirmation before active publication. Third-party trademarks belong to their respective owners and do not imply official endorsement or partnership.";
 
 export const AVAILABILITY_LABELS: Record<AvailabilityStatus, string> = {
   available: "Available",
   limited: "Limited Slots",
-  unavailable: "Currently Unavailable",
+  unavailable: "Unavailable",
 };
 
 export type CategoryAccentKey =
-  | "peach"
   | "blue"
-  | "lavender"
-  | "mint"
-  | "coral"
+  | "indigo"
+  | "sky"
+  | "cyan"
   | "slate";
 
 export interface CategoryBlueprint {
@@ -49,67 +59,57 @@ export interface CategoryBlueprint {
   highlights: string[];
   accent: CategoryAccentKey;
   iconKey:
-    | "streaming"
-    | "productivity"
-    | "ai"
-    | "developer"
+    | "ott"
     | "design"
-    | "services";
+    | "ai"
+    | "courses"
+    | "software";
 }
 
 export const STOREFRONT_CATEGORIES: CategoryBlueprint[] = [
   {
-    name: "Streaming & Entertainment",
-    slug: "streaming-entertainment",
+    name: "OTT, Music & Streaming",
+    slug: "ott-music-streaming",
     description:
-      "Video, music, and digital entertainment subscription plans for everyday viewing.",
-    highlights: ["Video & OTT plans", "Flexible billing durations"],
-    accent: "peach",
-    iconKey: "streaming",
-  },
-  {
-    name: "Productivity & Office Software",
-    slug: "productivity-office-software",
-    description:
-      "Office suites, cloud storage, note workspaces, and document workflows.",
-    highlights: ["Office & document tools", "Team-ready workspaces"],
+      "Entertainment, music streaming, and anime subscription plans across monthly and multi-month durations.",
+    highlights: ["Video & music platforms", "1M / 3M / 6M durations"],
     accent: "blue",
-    iconKey: "productivity",
+    iconKey: "ott",
   },
   {
-    name: "AI Tools & Subscriptions",
-    slug: "ai-tools-subscriptions",
+    name: "Design & Editing",
+    slug: "design-editing",
     description:
-      "Conversational AI assistants, research tools, and creative AI subscriptions.",
-    highlights: ["Assistant & research plans", "Clear duration options"],
-    accent: "lavender",
-    iconKey: "ai",
-  },
-  {
-    name: "Developer Tools & APIs",
-    slug: "developer-tools-apis",
-    description:
-      "Coding environments, version control plans, and metered API access.",
-    highlights: ["Scoped API quotas", "Server-side delivery specs"],
-    accent: "mint",
-    iconKey: "developer",
-  },
-  {
-    name: "Design & Creative Software",
-    slug: "design-creative-software",
-    description:
-      "Visual design platforms, UI prototyping seats, and brand creation suites.",
-    highlights: ["Design & brand kits", "Collaborative workspaces"],
-    accent: "coral",
+      "Creative design, video editing, photo retouching, and UI prototyping tools.",
+    highlights: ["Creator & editing tools", "Annual & extended plans"],
+    accent: "indigo",
     iconKey: "design",
   },
   {
-    name: "Digital Services",
-    slug: "digital-services",
+    name: "AI Tools",
+    slug: "ai-tools",
     description:
-      "Additional digital tools, utilities, and verified software services.",
-    highlights: ["Curated software utilities", "Manual verification support"],
+      "AI assistants, presentation creators, and generation workspaces with clear plan notes.",
+    highlights: ["Conversational & slide AI", "Clear warranty & card notes"],
+    accent: "sky",
+    iconKey: "ai",
+  },
+  {
+    name: "Courses & Education",
+    slug: "courses-education",
+    description:
+      "Online learning platforms and professional course access plans.",
+    highlights: ["Self-paced learning", "Annual & monthly access"],
+    accent: "cyan",
+    iconKey: "courses",
+  },
+  {
+    name: "Other Software",
+    slug: "other-software",
+    description:
+      "Productivity suites, operating systems, CAD engineering tools, and software bundles.",
+    highlights: ["Office, OS & CAD utilities", "Multi-year & suite options"],
     accent: "slate",
-    iconKey: "services",
+    iconKey: "software",
   },
 ];

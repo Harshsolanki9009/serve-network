@@ -5,23 +5,35 @@ import {
   Bot,
   Briefcase,
   Code2,
+  GraduationCap,
   KeyRound,
   Layers,
+  Music,
   Palette,
   PlaySquare,
   Sparkles,
   Tv,
+  Video,
 } from "lucide-react";
 import {
   siAnthropic,
+  siAutodesk,
   siClaude,
+  siCoursera,
+  siCrunchyroll,
   siCursor,
+  siEdx,
   siFigma,
   siGithub,
   siGoogle,
+  siGooglegemini,
   siNetflix,
   siNotion,
   siPerplexity,
+  siSpotify,
+  siUdemy,
+  siYoutube,
+  siYoutubemusic,
 } from "simple-icons";
 import { cn } from "cn";
 
@@ -39,116 +51,68 @@ export function getProductAccentTheme(
 ): ProductAccentTheme {
   const key = `${slug ?? ""} ${name ?? ""} ${categorySlug ?? ""}`.toLowerCase();
 
-  if (key.includes("netflix")) {
+  if (key.includes("netflix") || key.includes("youtube")) {
     return {
-      panelBg: "bg-[#FCECED] border-[#F28D83]/30",
-      topStrip: "bg-gradient-to-r from-[#F28D83] via-[#F5B78D] to-[#F28D83]/70",
+      panelBg: "bg-[#FFF1F2] border-[#FCA5A5]/40",
+      topStrip: "bg-gradient-to-r from-[#1D5FD6] via-[#60A5FA] to-[#3B82F6]",
       badgeTone: "coral",
-      categoryColor: "text-[#A03B33]",
+      categoryColor: "text-[#1D5FD6]",
     };
   }
-  if (key.includes("prime")) {
+  if (key.includes("spotify") || key.includes("jiosaavn") || key.includes("gaana")) {
     return {
-      panelBg: "bg-[#EBF4FD] border-[#6D9FE8]/30",
-      topStrip: "bg-gradient-to-r from-[#6D9FE8] via-[#A7CFC0] to-[#6D9FE8]/75",
+      panelBg: "bg-[#EFF6FF] border-[#93C5FD]/45",
+      topStrip: "bg-gradient-to-r from-[#1D5FD6] to-[#38BDF8]",
       badgeTone: "blue",
-      categoryColor: "text-[#29589E]",
+      categoryColor: "text-[#1D5FD6]",
     };
   }
-  if (key.includes("microsoft") || key.includes("365") || key.includes("office")) {
+  if (key.includes("prime") || key.includes("hotstar") || key.includes("crunchyroll")) {
     return {
-      panelBg: "bg-[#ECF3FD] border-[#6D9FE8]/30",
-      topStrip: "bg-gradient-to-r from-[#6D9FE8] to-[#94B9EE]",
+      panelBg: "bg-[#EFF6FF] border-[#93C5FD]/45",
+      topStrip: "bg-gradient-to-r from-[#2563EB] to-[#60A5FA]",
       badgeTone: "blue",
-      categoryColor: "text-[#29589E]",
+      categoryColor: "text-[#1D5FD6]",
     };
   }
-  if (key.includes("chatgpt") || key.includes("openai")) {
+  if (key.includes("adobe") || key.includes("capcut") || key.includes("photoroom") || key.includes("canva") || key.includes("figma")) {
     return {
-      panelBg: "bg-[#F3F0FC] border-[#A995E8]/30",
-      topStrip: "bg-gradient-to-r from-[#A995E8] to-[#6D9FE8]",
+      panelBg: "bg-[#EEF2FF] border-[#A5B4FC]/45",
+      topStrip: "bg-gradient-to-r from-[#4F46E5] to-[#2563EB]",
       badgeTone: "lavender",
-      categoryColor: "text-[#513D91]",
+      categoryColor: "text-[#3730A3]",
     };
   }
-  if (key.includes("claude") || key.includes("anthropic")) {
+  if (key.includes("chatgpt") || key.includes("gemini") || key.includes("beautiful") || key.includes("muse") || key.includes("claude")) {
     return {
-      panelBg: "bg-[#FDF3EC] border-[#F5B78D]/35",
-      topStrip: "bg-gradient-to-r from-[#F5B78D] to-[#F28D83]",
-      badgeTone: "peach",
-      categoryColor: "text-[#854A22]",
+      panelBg: "bg-[#F0F7FF] border-[#93C5FD]/50",
+      topStrip: "bg-gradient-to-r from-[#0284C7] to-[#2563EB]",
+      badgeTone: "blue",
+      categoryColor: "text-[#0369A1]",
     };
   }
-  if (key.includes("canva")) {
+  if (key.includes("udemy") || key.includes("coursera") || key.includes("edx") || key.includes("course") || key.includes("education")) {
     return {
-      panelBg: "bg-[#EEF1FD] border-[#A995E8]/30",
-      topStrip: "bg-gradient-to-r from-[#6D9FE8] to-[#A995E8]",
-      badgeTone: "lavender",
-      categoryColor: "text-[#4D3B8C]",
-    };
-  }
-  if (key.includes("figma")) {
-    return {
-      panelBg: "bg-[#FDF1EF] border-[#F28D83]/30",
-      topStrip: "bg-gradient-to-r from-[#F28D83] to-[#A995E8]",
-      badgeTone: "coral",
-      categoryColor: "text-[#9A3A32]",
-    };
-  }
-  if (key.includes("github")) {
-    return {
-      panelBg: "bg-[#F1F2F4] border-[#D5D6D1]",
-      topStrip: "bg-gradient-to-r from-[#747780] to-[#6D9FE8]",
-      badgeTone: "neutral",
-      categoryColor: "text-[#464952]",
-    };
-  }
-  if (key.includes("api") || key.includes("dev")) {
-    return {
-      panelBg: "bg-[#EDF6F2] border-[#A7CFC0]/45",
-      topStrip: "bg-gradient-to-r from-[#A7CFC0] to-[#6D9FE8]",
+      panelBg: "bg-[#ECFEFF] border-[#67E8F9]/50",
+      topStrip: "bg-gradient-to-r from-[#0891B2] to-[#1D5FD6]",
       badgeTone: "mint",
-      categoryColor: "text-[#225949]",
+      categoryColor: "text-[#0E7490]",
     };
   }
-  if (key.includes("stream")) {
+  if (key.includes("microsoft") || key.includes("windows") || key.includes("autocad") || key.includes("3ds") || key.includes("maya") || key.includes("fusion") || key.includes("autodesk")) {
     return {
-      panelBg: "bg-[#FDF4EC] border-[#F5B78D]/35",
-      topStrip: "bg-gradient-to-r from-[#F5B78D] to-[#F28D83]",
-      badgeTone: "peach",
-      categoryColor: "text-[#854A22]",
-    };
-  }
-  if (key.includes("ai")) {
-    return {
-      panelBg: "bg-[#F3F0FC] border-[#A995E8]/30",
-      topStrip: "bg-gradient-to-r from-[#A995E8] to-[#6D9FE8]",
-      badgeTone: "lavender",
-      categoryColor: "text-[#513D91]",
-    };
-  }
-  if (key.includes("design") || key.includes("creative")) {
-    return {
-      panelBg: "bg-[#FDF1F0] border-[#F28D83]/30",
-      topStrip: "bg-gradient-to-r from-[#F28D83] to-[#F5B78D]",
-      badgeTone: "coral",
-      categoryColor: "text-[#9A3A32]",
-    };
-  }
-  if (key.includes("productiv")) {
-    return {
-      panelBg: "bg-[#EFF5FD] border-[#6D9FE8]/30",
-      topStrip: "bg-gradient-to-r from-[#6D9FE8] to-[#A7CFC0]",
+      panelBg: "bg-[#EFF6FF] border-[#BFDBFE]/60",
+      topStrip: "bg-gradient-to-r from-[#1D5FD6] to-[#475569]",
       badgeTone: "blue",
-      categoryColor: "text-[#29589E]",
+      categoryColor: "text-[#1E40AF]",
     };
   }
 
   return {
-    panelBg: "bg-[#F3F4F6] border-border",
-    topStrip: "bg-gradient-to-r from-[#6D9FE8] to-[#A995E8]",
+    panelBg: "bg-[#F1F5F9] border-border",
+    topStrip: "bg-gradient-to-r from-[#1D5FD6] to-[#60A5FA]",
     badgeTone: "blue",
-    categoryColor: "text-[#29589E]",
+    categoryColor: "text-[#1D5FD6]",
   };
 }
 
@@ -164,8 +128,23 @@ function getSimpleIconMatch(
 ): BrandVectorMatch | null {
   const key = `${slug ?? ""} ${name ?? ""}`.toLowerCase();
 
+  if (key.includes("youtube music") || key.includes("youtube-music")) {
+    return { path: siYoutubemusic.path, hex: `#${siYoutubemusic.hex}`, title: siYoutubemusic.title };
+  }
+  if (key.includes("youtube")) {
+    return { path: siYoutube.path, hex: `#${siYoutube.hex}`, title: siYoutube.title };
+  }
+  if (key.includes("spotify")) {
+    return { path: siSpotify.path, hex: `#${siSpotify.hex}`, title: siSpotify.title };
+  }
+  if (key.includes("crunchyroll")) {
+    return { path: siCrunchyroll.path, hex: `#${siCrunchyroll.hex}`, title: siCrunchyroll.title };
+  }
   if (key.includes("netflix")) {
     return { path: siNetflix.path, hex: `#${siNetflix.hex}`, title: siNetflix.title };
+  }
+  if (key.includes("gemini")) {
+    return { path: siGooglegemini.path, hex: `#${siGooglegemini.hex}`, title: siGooglegemini.title };
   }
   if (key.includes("claude")) {
     return { path: siClaude.path, hex: `#${siClaude.hex}`, title: siClaude.title };
@@ -191,6 +170,18 @@ function getSimpleIconMatch(
   if (key.includes("google")) {
     return { path: siGoogle.path, hex: `#${siGoogle.hex}`, title: siGoogle.title };
   }
+  if (key.includes("udemy")) {
+    return { path: siUdemy.path, hex: `#${siUdemy.hex}`, title: siUdemy.title };
+  }
+  if (key.includes("coursera")) {
+    return { path: siCoursera.path, hex: `#${siCoursera.hex}`, title: siCoursera.title };
+  }
+  if (key.includes("edx")) {
+    return { path: siEdx.path, hex: `#${siEdx.hex}`, title: siEdx.title };
+  }
+  if (key.includes("autodesk") || key.includes("autocad") || key.includes("3ds") || key.includes("maya") || key.includes("fusion")) {
+    return { path: siAutodesk.path, hex: `#${siAutodesk.hex}`, title: siAutodesk.title };
+  }
 
   return null;
 }
@@ -208,32 +199,41 @@ function FallbackBrandGlyph({
 }) {
   const text = `${slug ?? ""} ${name ?? ""} ${categorySlug ?? ""}`.toLowerCase();
 
-  if (text.includes("prime")) {
-    return <PlaySquare className={cn(iconSizeClass, "text-[#22599E]")} aria-hidden="true" />;
+  if (text.includes("music") || text.includes("saavn") || text.includes("gaana")) {
+    return <Music className={cn(iconSizeClass, "text-[#1D5FD6]")} aria-hidden="true" />;
   }
-  if (text.includes("microsoft") || text.includes("365") || text.includes("office")) {
-    return <Briefcase className={cn(iconSizeClass, "text-[#29589E]")} aria-hidden="true" />;
+  if (text.includes("prime") || text.includes("hotstar")) {
+    return <PlaySquare className={cn(iconSizeClass, "text-[#1D5FD6]")} aria-hidden="true" />;
   }
-  if (text.includes("chatgpt") || text.includes("openai")) {
-    return <Bot className={cn(iconSizeClass, "text-[#4D3B8C]")} aria-hidden="true" />;
+  if (text.includes("premiere") || text.includes("capcut")) {
+    return <Video className={cn(iconSizeClass, "text-[#3730A3]")} aria-hidden="true" />;
   }
-  if (text.includes("canva") || text.includes("design") || text.includes("creative")) {
-    return <Palette className={cn(iconSizeClass, "text-[#4D3B8C]")} aria-hidden="true" />;
+  if (text.includes("microsoft") || text.includes("windows") || text.includes("365")) {
+    return <Briefcase className={cn(iconSizeClass, "text-[#1D5FD6]")} aria-hidden="true" />;
+  }
+  if (text.includes("chatgpt") || text.includes("copilot") || text.includes("muse") || text.includes("beautiful")) {
+    return <Bot className={cn(iconSizeClass, "text-[#0369A1]")} aria-hidden="true" />;
+  }
+  if (text.includes("adobe") || text.includes("canva") || text.includes("photoroom") || text.includes("design")) {
+    return <Palette className={cn(iconSizeClass, "text-[#3730A3]")} aria-hidden="true" />;
+  }
+  if (text.includes("course") || text.includes("education")) {
+    return <GraduationCap className={cn(iconSizeClass, "text-[#0E7490]")} aria-hidden="true" />;
   }
   if (text.includes("api")) {
-    return <KeyRound className={cn(iconSizeClass, "text-[#225949]")} aria-hidden="true" />;
+    return <KeyRound className={cn(iconSizeClass, "text-[#1D5FD6]")} aria-hidden="true" />;
   }
-  if (text.includes("stream") || text.includes("entertain")) {
-    return <Tv className={cn(iconSizeClass, "text-[#854A22]")} aria-hidden="true" />;
+  if (text.includes("ott") || text.includes("stream")) {
+    return <Tv className={cn(iconSizeClass, "text-[#1D5FD6]")} aria-hidden="true" />;
   }
   if (text.includes("dev") || text.includes("code")) {
-    return <Code2 className={cn(iconSizeClass, "text-[#225949]")} aria-hidden="true" />;
+    return <Code2 className={cn(iconSizeClass, "text-[#1D5FD6]")} aria-hidden="true" />;
   }
   if (text.includes("ai")) {
-    return <Sparkles className={cn(iconSizeClass, "text-[#4D3B8C]")} aria-hidden="true" />;
+    return <Sparkles className={cn(iconSizeClass, "text-[#1D5FD6]")} aria-hidden="true" />;
   }
 
-  return <Layers className={cn(iconSizeClass, "text-[#29589E]")} aria-hidden="true" />;
+  return <Layers className={cn(iconSizeClass, "text-[#1D5FD6]")} aria-hidden="true" />;
 }
 
 interface ProductLogoProps {
@@ -272,7 +272,7 @@ export function ProductLogo({
     return (
       <div
         className={cn(
-          "flex shrink-0 items-center justify-center border transition-transform duration-200 group-hover/card:scale-105 shadow-[3px_4px_12px_rgba(30,35,45,0.05),-2px_-2px_8px_rgba(255,255,255,0.92)]",
+          "flex shrink-0 items-center justify-center border transition-transform duration-200 group-hover/card:scale-105 shadow-xs",
           accent.panelBg,
           boxClass,
           className
@@ -294,7 +294,7 @@ export function ProductLogo({
     return (
       <div
         className={cn(
-          "flex shrink-0 items-center justify-center border transition-transform duration-200 group-hover/card:scale-105 shadow-[3px_4px_12px_rgba(30,35,45,0.05),-2px_-2px_8px_rgba(255,255,255,0.92)]",
+          "flex shrink-0 items-center justify-center border transition-transform duration-200 group-hover/card:scale-105 shadow-xs",
           accent.panelBg,
           boxClass,
           className
@@ -317,7 +317,7 @@ export function ProductLogo({
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center border transition-transform duration-200 group-hover/card:scale-105 shadow-[3px_4px_12px_rgba(30,35,45,0.05),-2px_-2px_8px_rgba(255,255,255,0.92)]",
+        "flex shrink-0 items-center justify-center border transition-transform duration-200 group-hover/card:scale-105 shadow-xs",
         accent.panelBg,
         boxClass,
         className

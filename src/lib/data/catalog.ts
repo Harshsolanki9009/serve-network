@@ -1,4 +1,15 @@
 import { cacheLife, cacheTag } from "next/cache";
+import {
+  DEFAULT_COMMUNITY_INVITE_URL,
+  DEFAULT_COMMUNITY_QR_IMAGE,
+  DEFAULT_SUPPORT_EMAIL,
+  DEFAULT_WHATSAPP_SUPPORT_CHAT_URL,
+  DEFAULT_WHATSAPP_SUPPORT_QR_IMAGE,
+  HERO_HEADING,
+  HERO_SUPPORTING_TEXT,
+  SITE_DISPLAY_NAME,
+  SITE_TAGLINE,
+} from "@/lib/constants";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { isOfferCurrentlyActive } from "@/lib/validators/admin";
@@ -6,23 +17,27 @@ import type { Category, Offer, Plan, Product, SiteSettings } from "@/types/marke
 
 const EMPTY_SITE_SETTINGS: SiteSettings = {
   id: "unconfigured",
-  business_name: null,
-  tagline: null,
+  business_name: SITE_DISPLAY_NAME,
+  tagline: SITE_TAGLINE,
   upi_id: null,
   upi_payee_name: null,
   upi_qr_image_url: null,
   upi_instructions: null,
   whatsapp_number: null,
+  whatsapp_chat_url: DEFAULT_WHATSAPP_SUPPORT_CHAT_URL,
+  whatsapp_support_qr_url: DEFAULT_WHATSAPP_SUPPORT_QR_IMAGE,
   whatsapp_default_message: null,
-  community_invite_url: null,
-  community_qr_image_url: null,
-  community_title: "Serve Network Community",
+  community_invite_url: DEFAULT_COMMUNITY_INVITE_URL,
+  community_qr_image_url: DEFAULT_COMMUNITY_QR_IMAGE,
+  community_title: "Join Our WhatsApp Community",
   community_description:
-    "Join our WhatsApp community for product restocks, active deals, and digital service announcements.",
+    "Stay updated on new digital tools, restocks, price drops, and verified announcements.",
+  homepage_banner_title: HERO_HEADING,
+  homepage_banner_subtitle: HERO_SUPPORTING_TEXT,
   announcement_enabled: false,
   announcement_text: null,
   announcement_link: null,
-  support_email: null,
+  support_email: DEFAULT_SUPPORT_EMAIL,
   footer_text: null,
   updated_at: "1970-01-01T00:00:00.000Z",
 };
@@ -97,6 +112,17 @@ export async function getFeaturedProducts(): Promise<Product[]> {
 
   const all = await getPublishedProducts();
   return all.filter((product) => product.is_featured);
+}
+
+export async function getBestSellerProducts(): Promise<Product[]> {
+  "use cache";
+  cacheTag("catalog");
+  cacheLife("minutes");
+
+  const all = await getPublishedProducts();
+  return all
+    .filter((product) => product.is_best_seller)
+    .sort((a, b) => (b.popularity_score ?? 0) - (a.popularity_score ?? 0));
 }
 
 export async function getAiToolProducts(): Promise<Product[]> {
@@ -208,7 +234,20 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     return EMPTY_SITE_SETTINGS;
   }
 
-  return data as SiteSettings;
+  const merged = data as SiteSettings;
+  return {
+    ...EMPTY_SITE_SETTINGS,
+    ...merged,
+    support_email: merged.support_email || DEFAULT_SUPPORT_EMAIL,
+    community_invite_url:
+      merged.community_invite_url || DEFAULT_COMMUNITY_INVITE_URL,
+    community_qr_image_url:
+      merged.community_qr_image_url || DEFAULT_COMMUNITY_QR_IMAGE,
+    whatsapp_chat_url:
+      merged.whatsapp_chat_url || DEFAULT_WHATSAPP_SUPPORT_CHAT_URL,
+    whatsapp_support_qr_url:
+      merged.whatsapp_support_qr_url || DEFAULT_WHATSAPP_SUPPORT_QR_IMAGE,
+  };
 }
 
 export function getLowestActivePlan(product: Product): Plan | null {

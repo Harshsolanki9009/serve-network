@@ -93,7 +93,7 @@ export function CartPageClient() {
                 <div className="min-w-0 space-y-1">
                   <Link
                     href={`/products/${item.productSlug}`}
-                    className="block truncate text-base font-bold text-foreground transition-colors hover:text-primary"
+                    className="block text-base leading-snug font-bold text-foreground break-words transition-colors hover:text-primary"
                   >
                     {item.productName}
                   </Link>

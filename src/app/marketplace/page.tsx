@@ -8,29 +8,35 @@ import {
   getPublishedProducts,
   getSiteSettings,
 } from "@/lib/data/catalog";
-import { DEMO_CATEGORIES, DEMO_PRODUCTS } from "@/lib/data/demo-catalog";
+import {
+  DRAFT_CATEGORIES,
+  INITIAL_DRAFT_PRODUCTS,
+} from "@/lib/data/initial-draft-catalog";
 import { MarketplaceShell } from "@/components/layout/marketplace-shell";
 import { MarketplaceBrowser } from "@/components/marketplace/marketplace-browser";
 import { Button } from "@/components/ui/button";
 import { CardGridSkeleton, ErrorState } from "@/components/ui/state-feedback";
-import type { Category, Product } from "@/types/marketplace";
+import type { Category, Product, SiteSettings } from "@/types/marketplace";
 
 export const metadata: Metadata = {
   title: "Marketplace",
   description:
-    "Browse streaming subscriptions, productivity software, AI tools, design platforms, and developer APIs with clear plans and transparent pricing.",
+    "Explore OTT & Music, Design & Editing, AI Tools, Courses & Education, and Software plans with price filters, sorting, and WhatsApp purchasing.",
 };
 
 interface MarketplaceSearchParams {
   category?: string;
+  spotlight?: string;
   deals?: string;
   q?: string;
 }
 
 async function MarketplaceContent({
   searchParams,
+  settings,
 }: {
   searchParams: Promise<MarketplaceSearchParams>;
+  settings: SiteSettings;
 }) {
   const resolved = await searchParams;
 
@@ -55,15 +61,20 @@ async function MarketplaceContent({
     );
   }
 
+  const resolvedSpotlight =
+    resolved.spotlight || (resolved.deals === "true" ? "offers" : "all");
+
   return (
     <MarketplaceBrowser
       liveProducts={products}
-      demoProducts={DEMO_PRODUCTS}
+      draftProducts={INITIAL_DRAFT_PRODUCTS}
       categories={
-        categories.length > 0 ? categories : Object.values(DEMO_CATEGORIES)
+        categories.length > 0 ? categories : Object.values(DRAFT_CATEGORIES)
       }
+      whatsappNumber={settings.whatsapp_number}
+      whatsappChatUrl={settings.whatsapp_chat_url}
       initialCategory={resolved.category || "all"}
-      initialDealsOnly={resolved.deals === "true"}
+      initialSpotlight={resolvedSpotlight}
       initialQuery={resolved.q || ""}
     />
   );
@@ -89,16 +100,16 @@ export default async function MarketplacePage({
         <section className="clay-card p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="space-y-2.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#6D9FE8]/35 bg-[#EFF5FD] px-3 py-1 text-xs font-semibold text-[#29589E]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-[#EFF5FD] px-3 py-1 text-xs font-semibold text-primary">
                 <Store className="size-3.5" aria-hidden="true" />
-                <span>Serve Network Storefront</span>
+                <span>SERVE NETWORK Marketplace</span>
               </div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Digital Products &amp; Subscriptions
+              <h1 className="page-title font-bold text-foreground">
+                Browse Digital Subscriptions &amp; Tools
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                Search available plans, filter by category or active deals, sort
-                by price, and add live plans directly to your cart.
+                Filter by category, minimum &amp; maximum INR price, availability,
+                featured status, or sort by popularity and price.
               </p>
             </div>
 
@@ -111,25 +122,17 @@ export default async function MarketplacePage({
           </div>
 
           {!supabaseConfigured ? (
-            <p className="mt-5 rounded-2xl border border-[#A995E8]/35 bg-[#F4F1FC] px-4 py-2.5 text-xs text-[#4C3988]">
-              Supabase is not configured yet. Configure{" "}
-              <code className="font-mono font-semibold">
-                NEXT_PUBLIC_SUPABASE_URL
-              </code>{" "}
-              and{" "}
-              <code className="font-mono font-semibold">
-                NEXT_PUBLIC_SUPABASE_ANON_KEY
-              </code>{" "}
-              in <code className="font-mono font-semibold">.env.local</code> to
-              load live purchasable catalog plans. Sample{" "}
-              <span className="font-bold">DEMO</span> listings below stay
-              read-only.
+            <p className="mt-5 rounded-2xl border border-primary/20 bg-[#EFF5FD] px-4 py-2.5 text-xs text-primary">
+              Supabase environment credentials are not configured yet. Connect
+              Supabase in <code className="font-mono font-semibold">.env.local</code>{" "}
+              and verify draft listings in the Admin Dashboard to publish live
+              checkout plans.
             </p>
           ) : null}
         </section>
 
         <Suspense fallback={<CardGridSkeleton count={8} />}>
-          <MarketplaceContent searchParams={searchParams} />
+          <MarketplaceContent searchParams={searchParams} settings={settings} />
         </Suspense>
       </div>
     </MarketplaceShell>

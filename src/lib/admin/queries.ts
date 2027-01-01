@@ -2,6 +2,7 @@ import "server-only";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type {
   Category,
+  Enquiry,
   Offer,
   Order,
   OrderStatus,
@@ -386,4 +387,16 @@ export async function getAdminSettingsData(): Promise<SiteSettings | null> {
     .maybeSingle();
 
   return (data as SiteSettings) ?? null;
+}
+
+export async function getAdminEnquiriesData(): Promise<Enquiry[]> {
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("enquiries")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  return (data ?? []) as Enquiry[];
 }

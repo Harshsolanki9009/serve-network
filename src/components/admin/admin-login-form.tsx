@@ -66,7 +66,9 @@ export function AdminLoginForm({ supabaseConfigured }: AdminLoginFormProps) {
           <Lock className="size-3.5" aria-hidden="true" />
           <span>Authorized Administrator Only</span>
         </div>
-        <CardTitle className="text-2xl text-foreground">Admin Sign In</CardTitle>
+        <CardTitle className="text-2xl text-foreground">
+          <h1>Admin Sign In</h1>
+        </CardTitle>
         <CardDescription className="text-muted-foreground">
           Sign in with the configured Serve Network administrator credentials.
           Public registration is disabled.

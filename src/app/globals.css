@@ -61,50 +61,50 @@
  * Accents: Blue #6D9FE8, Lavender #A995E8, Coral #F28D83, Peach #F5B78D, Soft Mint #A7CFC0
  */
 :root {
-  --background: #F7F6F2;
+  --background: #F4F7FC;
   --surface: #FFFFFF;
-  --surface-secondary: #F0EFEA;
+  --surface-secondary: #EEF3FA;
   --surface-elevated: #FFFFFF;
-  --foreground: #202124;
+  --foreground: #0F172A;
   --card: #FFFFFF;
-  --card-foreground: #202124;
+  --card-foreground: #0F172A;
   --popover: #FFFFFF;
-  --popover-foreground: #202124;
-  --primary: #6D9FE8;
+  --popover-foreground: #0F172A;
+  --primary: #1D5FD6;
   --primary-foreground: #FFFFFF;
-  --secondary: #F0EFEA;
-  --secondary-foreground: #202124;
-  --muted: #F0EFEA;
-  --muted-foreground: #747780;
-  --subtle-foreground: #8D9099;
-  --accent: #EBF2FD;
-  --accent-foreground: #202124;
-  --accent-lavender: #A995E8;
-  --accent-coral: #F28D83;
-  --accent-peach: #F5B78D;
-  --accent-mint: #A7CFC0;
+  --secondary: #EEF3FA;
+  --secondary-foreground: #0F172A;
+  --muted: #EEF3FA;
+  --muted-foreground: #526075;
+  --subtle-foreground: #6E7B8F;
+  --accent: #E8F0FE;
+  --accent-foreground: #0F172A;
+  --accent-lavender: #7C6FD6;
+  --accent-coral: #E06D64;
+  --accent-peach: #DF8E56;
+  --accent-mint: #4A9E86;
   --destructive: #C53030;
-  --border: #E8E8E5;
-  --border-strong: #D5D6D1;
-  --input: #E2E2DE;
-  --ring: rgba(109, 159, 232, 0.45);
-  --chart-1: #6D9FE8;
-  --chart-2: #A995E8;
-  --chart-3: #F5B78D;
-  --chart-4: #A7CFC0;
-  --chart-5: #F28D83;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --input: #CBD5E1;
+  --ring: rgba(29, 95, 214, 0.35);
+  --chart-1: #1D5FD6;
+  --chart-2: #3B82F6;
+  --chart-3: #6366F1;
+  --chart-4: #0EA5E9;
+  --chart-5: #475569;
   --radius: 0.875rem;
   --sidebar: #FFFFFF;
-  --sidebar-foreground: #202124;
-  --sidebar-primary: #6D9FE8;
+  --sidebar-foreground: #0F172A;
+  --sidebar-primary: #1D5FD6;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F0EFEA;
-  --sidebar-accent-foreground: #202124;
-  --sidebar-border: #E8E8E5;
-  --sidebar-ring: rgba(109, 159, 232, 0.45);
-  --clay-shadow: 8px 8px 24px rgba(30, 35, 45, 0.055), -6px -6px 20px rgba(255, 255, 255, 0.88);
-  --clay-shadow-hover: 12px 16px 32px rgba(30, 35, 45, 0.09), -8px -8px 22px rgba(255, 255, 255, 0.96);
-  --clay-shadow-inset: inset 2px 2px 6px rgba(30, 35, 45, 0.045), inset -2px -2px 6px rgba(255, 255, 255, 0.82);
+  --sidebar-accent: #EEF3FA;
+  --sidebar-accent-foreground: #0F172A;
+  --sidebar-border: #E2E8F0;
+  --sidebar-ring: rgba(29, 95, 214, 0.35);
+  --clay-shadow: 0 8px 22px rgba(15, 23, 42, 0.055), 0 2px 6px rgba(29, 95, 214, 0.04);
+  --clay-shadow-hover: 0 14px 32px rgba(15, 23, 42, 0.085), 0 4px 12px rgba(29, 95, 214, 0.075);
+  --clay-shadow-inset: inset 2px 2px 5px rgba(15, 23, 42, 0.035), inset -2px -2px 5px rgba(255, 255, 255, 0.88);
 }
 
 @layer base {
@@ -185,35 +185,35 @@
     border-radius: 26px;
     border: 1px solid rgba(109, 159, 232, 0.24);
     background: #EFF5FD;
-    box-shadow: 8px 10px 26px rgba(109, 159, 232, 0.08), -6px -6px 20px rgba(255, 255, 255, 0.88);
+    box-shadow: 0 10px 24px rgba(109, 159, 232, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .clay-panel-lavender {
     border-radius: 26px;
     border: 1px solid rgba(169, 149, 232, 0.26);
     background: #F4F1FC;
-    box-shadow: 8px 10px 26px rgba(169, 149, 232, 0.08), -6px -6px 20px rgba(255, 255, 255, 0.88);
+    box-shadow: 0 10px 24px rgba(169, 149, 232, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .clay-panel-peach {
     border-radius: 26px;
     border: 1px solid rgba(245, 183, 141, 0.32);
     background: #FDF5EE;
-    box-shadow: 8px 10px 26px rgba(245, 183, 141, 0.09), -6px -6px 20px rgba(255, 255, 255, 0.88);
+    box-shadow: 0 10px 24px rgba(245, 183, 141, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .clay-panel-mint {
     border-radius: 26px;
     border: 1px solid rgba(167, 207, 192, 0.34);
     background: #EFF7F4;
-    box-shadow: 8px 10px 26px rgba(167, 207, 192, 0.1), -6px -6px 20px rgba(255, 255, 255, 0.88);
+    box-shadow: 0 10px 24px rgba(167, 207, 192, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .clay-panel-coral {
     border-radius: 26px;
     border: 1px solid rgba(242, 141, 131, 0.28);
     background: #FDF1F0;
-    box-shadow: 8px 10px 26px rgba(242, 141, 131, 0.08), -6px -6px 20px rgba(255, 255, 255, 0.88);
+    box-shadow: 0 10px 24px rgba(242, 141, 131, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
   .surface-card {

@@ -3,12 +3,11 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bot,
-  Briefcase,
-  Code2,
-  LayoutGrid,
+  GraduationCap,
   Layers,
+  LayoutGrid,
+  Monitor,
   Palette,
-  Sparkles,
   Tv,
 } from "lucide-react";
 import {
@@ -21,6 +20,7 @@ import {
   getPublishedProducts,
   getSiteSettings,
 } from "@/lib/data/catalog";
+import { INITIAL_DRAFT_PRODUCTS } from "@/lib/data/initial-draft-catalog";
 import { MarketplaceShell } from "@/components/layout/marketplace-shell";
 import { Button } from "@/components/ui/button";
 import type { Category, Product } from "@/types/marketplace";
@@ -28,7 +28,7 @@ import type { Category, Product } from "@/types/marketplace";
 export const metadata: Metadata = {
   title: "Categories",
   description:
-    "Explore Serve Network digital subscription categories: streaming, productivity, AI tools, developer APIs, design software, and digital services.",
+    "Explore Serve Network digital categories: OTT, Music & Streaming, Design & Editing, AI Tools, Courses & Education, and Other Software.",
 };
 
 const ACCENT_SURFACE_MAP: Record<
@@ -40,41 +40,35 @@ const ACCENT_SURFACE_MAP: Record<
     pill: string;
   }
 > = {
-  peach: {
-    panel: "clay-panel-peach",
-    iconBox: "border-[#F5B78D]/45 bg-white text-[#9D5020]",
-    iconText: "text-[#8C4519]",
-    pill: "border-[#F5B78D]/50 bg-white text-[#854A22]",
-  },
   blue: {
     panel: "clay-panel-blue",
-    iconBox: "border-[#6D9FE8]/35 bg-white text-[#29589E]",
-    iconText: "text-[#29589E]",
-    pill: "border-[#6D9FE8]/40 bg-white text-[#23549C]",
+    iconBox: "border-primary/30 bg-white text-primary",
+    iconText: "text-primary",
+    pill: "border-primary/35 bg-white text-primary",
   },
-  lavender: {
+  indigo: {
     panel: "clay-panel-lavender",
     iconBox: "border-[#A995E8]/40 bg-white text-[#4C3988]",
     iconText: "text-[#4C3988]",
     pill: "border-[#A995E8]/45 bg-white text-[#4C3988]",
   },
-  mint: {
-    panel: "clay-panel-mint",
-    iconBox: "border-[#A7CFC0]/50 bg-white text-[#225949]",
-    iconText: "text-[#225949]",
-    pill: "border-[#A7CFC0]/55 bg-white text-[#225949]",
+  sky: {
+    panel: "clay-panel-blue",
+    iconBox: "border-[#38BDF8]/45 bg-white text-[#0369A1]",
+    iconText: "text-[#0369A1]",
+    pill: "border-[#38BDF8]/45 bg-white text-[#0369A1]",
   },
-  coral: {
-    panel: "clay-panel-coral",
-    iconBox: "border-[#F28D83]/45 bg-white text-[#9A3A32]",
-    iconText: "text-[#9A3A32]",
-    pill: "border-[#F28D83]/45 bg-white text-[#8F332B]",
+  cyan: {
+    panel: "clay-panel-mint",
+    iconBox: "border-[#A7CFC0]/55 bg-white text-[#0E7490]",
+    iconText: "text-[#0E7490]",
+    pill: "border-[#A7CFC0]/55 bg-white text-[#0E7490]",
   },
   slate: {
     panel: "clay-card",
-    iconBox: "border-border bg-[#F0EFEA] text-[#202124]",
-    iconText: "text-[#202124]",
-    pill: "border-border bg-[#F7F6F2] text-foreground",
+    iconBox: "border-border bg-[#EFF3FA] text-primary",
+    iconText: "text-primary",
+    pill: "border-border bg-[#EFF3FA] text-foreground",
   },
 };
 
@@ -86,19 +80,17 @@ function CategoryTileIcon({
   className?: string;
 }) {
   switch (iconKey) {
-    case "streaming":
+    case "ott":
       return <Tv className={className} aria-hidden="true" />;
-    case "productivity":
-      return <Briefcase className={className} aria-hidden="true" />;
-    case "ai":
-      return <Bot className={className} aria-hidden="true" />;
-    case "developer":
-      return <Code2 className={className} aria-hidden="true" />;
     case "design":
       return <Palette className={className} aria-hidden="true" />;
-    case "services":
+    case "ai":
+      return <Bot className={className} aria-hidden="true" />;
+    case "courses":
+      return <GraduationCap className={className} aria-hidden="true" />;
+    case "software":
     default:
-      return <Sparkles className={className} aria-hidden="true" />;
+      return <Monitor className={className} aria-hidden="true" />;
   }
 }
 
@@ -130,6 +122,10 @@ export default async function CategoriesPage() {
         product.category?.id === matched?.id
     ).length;
 
+    const draftCount = INITIAL_DRAFT_PRODUCTS.filter(
+      (d) => d.category?.slug === blueprint.slug
+    ).length;
+
     return {
       name: matched?.name || blueprint.name,
       slug: targetSlug,
@@ -138,6 +134,7 @@ export default async function CategoriesPage() {
       accent: blueprint.accent,
       iconKey: blueprint.iconKey,
       liveCount,
+      draftCount,
     };
   });
 
@@ -151,27 +148,27 @@ export default async function CategoriesPage() {
     >
       <div className="container-page space-y-12 py-10 sm:py-14">
         {/* Editorial Category Hero */}
-        <section className="clay-panel-lavender relative overflow-hidden p-5 sm:p-10">
+        <section className="clay-panel-blue relative overflow-hidden p-5 sm:p-10">
           <div className="grid items-center gap-6 sm:gap-8 lg:grid-cols-12">
             <div className="min-w-0 space-y-4 lg:col-span-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#A995E8]/40 bg-white px-3.5 py-1 text-xs font-semibold text-[#4C3988] shadow-xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-white px-3.5 py-1 text-xs font-semibold text-primary shadow-xs">
                 <LayoutGrid className="size-3.5" aria-hidden="true" />
-                <span>Curated Marketplace Directory</span>
+                <span>All 5 Storefront Categories</span>
               </div>
               <h1 className="page-title font-bold text-foreground break-words">
                 Browse Digital Product Categories
               </h1>
               <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Every category connects directly to filtered plans and
-                subscriptions across streaming, office software, AI tools,
-                developer APIs, creative platforms, and digital services.
+                Navigate OTT &amp; Music streaming, Design &amp; Editing tools,
+                AI subscriptions, Courses &amp; Education, and Productivity &amp;
+                CAD Software.
               </p>
             </div>
 
             <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-              <Button size="lg" asChild>
+              <Button size="lg" asChild className="w-full sm:w-auto">
                 <Link href="/marketplace">
-                  <span>Explore All Products</span>
+                  <span>Explore Marketplace</span>
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -179,7 +176,7 @@ export default async function CategoriesPage() {
           </div>
         </section>
 
-        {/* Larger Colorful Claymorphism Category Grid */}
+        {/* Responsive Category Grid */}
         <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {enrichedCategories.map((cat) => {
             const palette = ACCENT_SURFACE_MAP[cat.accent];
@@ -187,12 +184,12 @@ export default async function CategoriesPage() {
               <Link
                 key={cat.slug}
                 href={`/marketplace?category=${encodeURIComponent(cat.slug)}`}
-                className={`${palette.panel} group flex flex-col justify-between gap-6 p-7 transition-all duration-200 hover:-translate-y-1 hover:shadow-[12px_16px_32px_rgba(30,35,45,0.09)]`}
+                className={`${palette.panel} group flex flex-col justify-between gap-6 p-6 transition-all duration-200 hover:-translate-y-1 sm:p-7`}
               >
                 <div className="space-y-5">
                   <div className="flex items-start justify-between gap-3">
                     <div
-                      className={`flex size-14 items-center justify-center rounded-2xl border shadow-sm transition-transform duration-200 group-hover:scale-105 ${palette.iconBox}`}
+                      className={`flex size-14 items-center justify-center rounded-2xl border shadow-xs transition-transform duration-200 group-hover:scale-105 ${palette.iconBox}`}
                     >
                       <CategoryTileIcon iconKey={cat.iconKey} className="size-7" />
                     </div>
@@ -201,14 +198,13 @@ export default async function CategoriesPage() {
                       <span
                         className={`rounded-full border px-3 py-1 text-xs font-semibold ${palette.pill}`}
                       >
-                        {cat.liveCount}{" "}
-                        {cat.liveCount === 1 ? "Product" : "Products"}
+                        {cat.liveCount} Live
                       </span>
                     ) : (
                       <span
                         className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${palette.pill}`}
                       >
-                        Directory
+                        {cat.draftCount} Draft Items
                       </span>
                     )}
                   </div>

@@ -85,7 +85,7 @@ export function CartSheet() {
                         <Link
                           href={`/products/${item.productSlug}`}
                           onClick={() => setDrawerOpen(false)}
-                          className="block truncate text-sm font-semibold text-foreground hover:text-primary"
+                          className="block text-sm leading-snug font-semibold text-foreground break-words hover:text-primary"
                         >
                           {item.productName}
                         </Link>

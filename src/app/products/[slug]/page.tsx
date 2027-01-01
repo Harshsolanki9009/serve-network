@@ -73,6 +73,7 @@ async function ProductDetailContent({
         <ProductDetailClient
           product={demoFallback}
           whatsappNumber={settings.whatsapp_number}
+          whatsappChatUrl={settings.whatsapp_chat_url}
         />
       );
     }
@@ -98,6 +99,7 @@ async function ProductDetailContent({
     <ProductDetailClient
       product={resolvedProduct}
       whatsappNumber={settings.whatsapp_number}
+      whatsappChatUrl={settings.whatsapp_chat_url}
     />
   );
 }

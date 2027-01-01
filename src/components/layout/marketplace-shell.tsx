@@ -39,6 +39,7 @@ export async function MarketplaceShell({
       <SiteFooter />
       <FloatingWhatsAppButton
         whatsappNumber={settings.whatsapp_number}
+        whatsappChatUrl={settings.whatsapp_chat_url}
         defaultMessage={settings.whatsapp_default_message}
       />
     </div>

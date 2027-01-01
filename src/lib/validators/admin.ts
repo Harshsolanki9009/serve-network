@@ -22,6 +22,27 @@ const optionalUrlSchema = z
   .optional()
   .or(z.literal(""));
 
+export const productExternalLinkSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "Link title is required.")
+    .max(80, "Link title must be 80 characters or fewer."),
+  url: z
+    .string()
+    .trim()
+    .max(500, "URL must be 500 characters or fewer.")
+    .refine((val) => {
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }, "Enter a valid https:// or http:// external URL."),
+  kind: z.enum(["reference", "tutorial", "product"]).default("reference"),
+});
+
 export const categoryMutationSchema = z.object({
   name: z
     .string()
@@ -66,10 +87,12 @@ export const productMutationSchema = z.object({
     .string()
     .trim()
     .min(10, "Full description must be at least 10 characters.")
-    .max(4000, "Full description must be 4000 characters or fewer."),
+    .max(6000, "Full description must be 6000 characters or fewer."),
   logo_url: optionalUrlSchema,
   availability_status: z.enum(["available", "limited", "unavailable"]),
   is_featured: z.boolean().default(false),
+  is_best_seller: z.boolean().default(false),
+  popularity_score: z.number().int().min(0).max(100000).default(0),
   is_student_offer: z.boolean().default(false),
   offer_label: z
     .string()
@@ -83,6 +106,34 @@ export const productMutationSchema = z.object({
     .max(500, "Authorization note must be 500 characters or fewer.")
     .optional()
     .or(z.literal("")),
+  activation_method: z
+    .string()
+    .trim()
+    .max(160, "Activation method must be 160 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
+  activation_instructions: z
+    .string()
+    .trim()
+    .max(2000, "Activation instructions must be 2000 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
+  warranty_info: z
+    .string()
+    .trim()
+    .max(500, "Warranty info must be 500 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
+  important_notes: z
+    .string()
+    .trim()
+    .max(2000, "Important notes must be 2000 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
+  external_links: z
+    .array(productExternalLinkSchema)
+    .max(12, "Maximum 12 external links allowed.")
+    .default([]),
   is_published: z.boolean().default(false),
   sort_order: z.number().int().min(0).max(9999).default(0),
 });
@@ -165,7 +216,10 @@ export const offerMutationSchema = z
     ends_at: z.string().datetime({ offset: true }).nullable().optional(),
   })
   .superRefine((data, ctx) => {
-    if (data.discount_type && (data.discount_value === null || data.discount_value === undefined)) {
+    if (
+      data.discount_type &&
+      (data.discount_value === null || data.discount_value === undefined)
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Provide a discount value when discount type is selected.",
@@ -241,6 +295,8 @@ export const siteSettingsMutationSchema = z.object({
     )
     .optional()
     .or(z.literal("")),
+  whatsapp_chat_url: optionalUrlSchema,
+  whatsapp_support_qr_url: optionalUrlSchema,
   whatsapp_default_message: z
     .string()
     .trim()
@@ -259,6 +315,18 @@ export const siteSettingsMutationSchema = z.object({
     .string()
     .trim()
     .max(400, "Community description must be 400 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
+  homepage_banner_title: z
+    .string()
+    .trim()
+    .max(180, "Banner title must be 180 characters or fewer.")
+    .optional()
+    .or(z.literal("")),
+  homepage_banner_subtitle: z
+    .string()
+    .trim()
+    .max(300, "Banner subtitle must be 300 characters or fewer.")
     .optional()
     .or(z.literal("")),
   announcement_enabled: z.boolean().default(false),
@@ -284,11 +352,49 @@ export const siteSettingsMutationSchema = z.object({
     .or(z.literal("")),
 });
 
-export function isOfferCurrentlyActive(offer: {
-  is_active: boolean;
-  starts_at: string | null;
-  ends_at: string | null;
-}, now = new Date()): boolean {
+export const enquirySubmissionSchema = z.object({
+  customer_name: z
+    .string()
+    .trim()
+    .min(2, "Please enter your name.")
+    .max(120),
+  customer_email: z
+    .string()
+    .trim()
+    .email("Enter a valid email address.")
+    .max(160)
+    .optional()
+    .or(z.literal("")),
+  customer_phone: z
+    .string()
+    .trim()
+    .max(25)
+    .optional()
+    .or(z.literal("")),
+  product_id: z.string().uuid().nullable().optional(),
+  product_name: z.string().trim().max(120).optional().or(z.literal("")),
+  selected_plan: z.string().trim().max(120).optional().or(z.literal("")),
+  message: z
+    .string()
+    .trim()
+    .min(5, "Please describe your question or request.")
+    .max(2000),
+  source: z.enum(["contact", "product", "whatsapp"]).default("contact"),
+});
+
+export const enquiryStatusUpdateSchema = z.object({
+  status: z.enum(["new", "in_progress", "resolved", "archived"]),
+  admin_notes: z.string().trim().max(1000).optional().or(z.literal("")),
+});
+
+export function isOfferCurrentlyActive(
+  offer: {
+    is_active: boolean;
+    starts_at: string | null;
+    ends_at: string | null;
+  },
+  now = new Date()
+): boolean {
   if (!offer.is_active) return false;
   const nowMs = now.getTime();
   if (offer.starts_at && new Date(offer.starts_at).getTime() > nowMs) {
@@ -314,7 +420,11 @@ export function calculateOfferAdjustedPrice(
   if (!offer || !isOfferCurrentlyActive(offer, now)) {
     return basePrice;
   }
-  if (!offer.discount_type || offer.discount_value === null || offer.discount_value === undefined) {
+  if (
+    !offer.discount_type ||
+    offer.discount_value === null ||
+    offer.discount_value === undefined
+  ) {
     return basePrice;
   }
   if (offer.discount_type === "percentage") {

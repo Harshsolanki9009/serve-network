@@ -1,20 +1,16 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Award,
   Bot,
-  Briefcase,
   CheckCircle2,
-  Code2,
-  Cpu,
+  GraduationCap,
   Headphones,
+  HelpCircle,
+  KeyRound,
   Layers,
-  Mail,
-  MessageSquare,
+  Monitor,
   Palette,
-  Percent,
-  ReceiptText,
-  Search,
-  Server,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -23,158 +19,135 @@ import {
 } from "lucide-react";
 import {
   getActiveCategories,
-  getActiveDeals,
-  getAiToolProducts,
   getBackendConnectionStatus,
+  getBestSellerProducts,
   getFeaturedProducts,
-  getPublishedProducts,
   getSiteSettings,
-  type ActiveDealWithProduct,
 } from "@/lib/data/catalog";
-import { DEMO_PRODUCTS } from "@/lib/data/demo-catalog";
+import { INITIAL_DRAFT_PRODUCTS } from "@/lib/data/initial-draft-catalog";
 import {
   COMPLIANCE_DISCLOSURE,
+  HERO_HEADING,
   HERO_SUPPORTING_TEXT,
   SITE_NAME,
-  SITE_SUPPORTING_TAGLINE,
   SITE_TAGLINE,
   STOREFRONT_CATEGORIES,
-  type CategoryAccentKey,
   type CategoryBlueprint,
 } from "@/lib/constants";
-import { formatCurrency } from "@/lib/format";
-import { buildWhatsAppEnquiryUrl } from "@/lib/whatsapp";
 import { MarketplaceShell } from "@/components/layout/marketplace-shell";
-import { CommunitySection } from "@/components/marketplace/community-section";
+import {
+  CommunitySection,
+  WhatsAppSupportSection,
+} from "@/components/marketplace/community-section";
 import { HomeSearchBar } from "@/components/marketplace/home-search-bar";
 import { ProductCard } from "@/components/marketplace/product-card";
 import { ProductLogo } from "@/components/marketplace/product-logo";
 import { Button } from "@/components/ui/button";
 import { SectionHeader } from "@/components/ui/section-header";
-import { EmptyState, ErrorState } from "@/components/ui/state-feedback";
+import { ErrorState } from "@/components/ui/state-feedback";
 import { OfferBadge } from "@/components/ui/status-badge";
 import type { Category, Product, SiteSettings } from "@/types/marketplace";
 
-const HERO_VALUE_PILLS = [
-  { label: "Digital Products", dot: "bg-[#6D9FE8]" },
-  { label: "6 Curated Categories", dot: "bg-[#A995E8]" },
-  { label: "Transparent Pricing", dot: "bg-[#A7CFC0]" },
-  { label: "Customer Support", dot: "bg-[#F5B78D]" },
-] as const;
-
-const CATEGORY_TILE_STYLES: Record<
-  CategoryAccentKey,
-  { card: string; iconBox: string; iconColor: string; linkText: string }
-> = {
-  peach: {
-    card: "clay-panel-peach",
-    iconBox: "border-[#F5B78D]/45 bg-white",
-    iconColor: "text-[#854A22]",
-    linkText: "text-[#854A22]",
-  },
-  blue: {
-    card: "clay-panel-blue",
-    iconBox: "border-[#6D9FE8]/35 bg-white",
-    iconColor: "text-[#29589E]",
-    linkText: "text-[#29589E]",
-  },
-  lavender: {
-    card: "clay-panel-lavender",
-    iconBox: "border-[#A995E8]/40 bg-white",
-    iconColor: "text-[#4C3988]",
-    linkText: "text-[#4C3988]",
-  },
-  mint: {
-    card: "clay-panel-mint",
-    iconBox: "border-[#A7CFC0]/50 bg-white",
-    iconColor: "text-[#225949]",
-    linkText: "text-[#225949]",
-  },
-  coral: {
-    card: "clay-panel-coral",
-    iconBox: "border-[#F28D83]/45 bg-white",
-    iconColor: "text-[#8F332B]",
-    linkText: "text-[#8F332B]",
-  },
-  slate: {
-    card: "clay-card",
-    iconBox: "border-border bg-[#F0EFEA]",
-    iconColor: "text-[#202124]",
-    linkText: "text-[#29589E]",
-  },
-};
-
-const HOW_IT_WORKS_STEPS = [
+const WHY_CHOOSE_ITEMS = [
   {
-    step: "01",
-    title: "Explore Products",
+    title: "All-in-One Digital Store",
     description:
-      "Browse digital subscriptions, productivity software, creative suites, and developer APIs by category.",
-    icon: Search,
-    badgeClass: "bg-[#EBF2FD] text-[#23549C] border-[#6D9FE8]/35",
+      "Entertainment subscriptions, creative tools, AI plans, online courses, and software utilities organized in one storefront.",
+    icon: Layers,
+    iconBox: "bg-[#EFF5FD] text-[#1D5FD6] border-[#1D5FD6]/25",
   },
   {
-    step: "02",
-    title: "Select Your Plan",
+    title: "Transparent INR Pricing",
     description:
-      "Pick a duration tier, check availability, and add verified plans to your cart.",
-    icon: ReceiptText,
-    badgeClass: "bg-[#F4F1FC] text-[#4C3988] border-[#A995E8]/40",
+      "Every product displays exact INR pricing, validity duration, activation method, and warranty notes clearly upfront.",
+    icon: ShieldCheck,
+    iconBox: "bg-[#EEF2FF] text-[#3730A3] border-[#6366F1]/25",
   },
   {
-    step: "03",
-    title: "Complete Checkout",
+    title: "WhatsApp & Manual UPI Flow",
     description:
-      "Receive a unique order number and transfer via configured UPI details with your UTR reference.",
+      "Enquire quickly via WhatsApp with pre-filled product details or complete verified manual UPI checkout safely.",
     icon: WalletCards,
-    badgeClass: "bg-[#FDF5EE] text-[#854A22] border-[#F5B78D]/50",
+    iconBox: "bg-[#ECFEFF] text-[#0E7490] border-[#0891B2]/25",
   },
   {
-    step: "04",
-    title: "Receive Digital Access",
+    title: "Privacy-First Fulfillment",
     description:
-      "After manual admin verification, fulfillment follows the product's configured delivery method.",
-    icon: CheckCircle2,
-    badgeClass: "bg-[#EFF7F4] text-[#225949] border-[#A7CFC0]/50",
+      "Serve Network never asks customers for third-party passwords, banking PINs, or OTP verification codes.",
+    icon: KeyRound,
+    iconBox: "bg-[#F0F7FF] text-[#1D5FD6] border-[#1D5FD6]/25",
   },
 ] as const;
 
-const HERO_COMMERCE_CARDS = [
+const PLACEHOLDER_REVIEW_SLOTS = [
   {
-    name: "Netflix",
-    slug: "demo-netflix",
-    categorySlug: "streaming-entertainment",
-    tag: "Entertainment",
-    panelClass: "clay-panel-coral",
-    pillTone: "coral" as const,
+    label: "Placeholder Slot 01",
+    heading: "Awaiting Verified Customer Feedback",
+    note: "Real customer reviews and order feedback will appear here once submitted by verified buyers.",
   },
   {
-    name: "Microsoft 365",
-    slug: "demo-microsoft-365",
-    categorySlug: "productivity-office-software",
-    tag: "Productivity",
-    panelClass: "clay-panel-blue",
-    pillTone: "blue" as const,
+    label: "Placeholder Slot 02",
+    heading: "Zero Fabricated Testimonials",
+    note: "Serve Network does not display invented star ratings or fake review quotes.",
   },
   {
-    name: "Canva",
-    slug: "demo-canva",
-    categorySlug: "design-creative-software",
-    tag: "Design Studio",
-    panelClass: "clay-panel-lavender",
-    pillTone: "lavender" as const,
-  },
-  {
-    name: "GitHub",
-    slug: "demo-github",
-    categorySlug: "developer-tools-apis",
-    tag: "Developer Tools",
-    panelClass: "clay-panel-mint",
-    pillTone: "mint" as const,
+    label: "Placeholder Slot 03",
+    heading: "Verified Buyer Reviews Only",
+    note: "Administrator-approved customer reviews from real purchases can be connected here.",
   },
 ] as const;
 
-function CategoryIcon({
+const HOME_FAQS = [
+  {
+    q: "How do I buy a product via WhatsApp?",
+    a: "Click 'Buy via WhatsApp' on any product card or 'Buy Now' on the product page. Your message automatically pre-fills the Product Name, INR Price, and Validity so support can share exact instructions.",
+  },
+  {
+    q: "Why are initial catalog entries marked as DRAFT?",
+    a: "Client-provided draft items remain marked DRAFT until the store administrator confirms licensing, distribution rights, warranty terms, and activation steps before publishing them as active items.",
+  },
+  {
+    q: "What is the difference between Support QR and Community Link?",
+    a: "The Support QR starts a one-to-one WhatsApp Business chat with Serve Network customer support. The Community button opens our announcement WhatsApp group for updates and offers.",
+  },
+  {
+    q: "How do I manage catalog items, links, and WhatsApp settings?",
+    a: "Authorized administrators sign in at /admin to add/edit/publish products, manage custom external links, review enquiries, and update WhatsApp contact and QR settings.",
+  },
+] as const;
+
+const HERO_PREVIEW_TILES = [
+  {
+    name: "YouTube Premium",
+    slug: "draft-youtube-premium-1m",
+    categorySlug: "ott-music-streaming",
+    price: "₹79",
+    validity: "1 Month",
+  },
+  {
+    name: "Canva Pro",
+    slug: "draft-canva-pro-3y",
+    categorySlug: "design-editing",
+    price: "₹199",
+    validity: "3 Years",
+  },
+  {
+    name: "ChatGPT Plus",
+    slug: "draft-chatgpt-plus-warranty-1m",
+    categorySlug: "ai-tools",
+    price: "₹899",
+    validity: "1M · Warranty",
+  },
+  {
+    name: "Microsoft 365 Plus",
+    slug: "draft-microsoft-365-plus-1y",
+    categorySlug: "other-software",
+    price: "₹499",
+    validity: "1 Year",
+  },
+] as const;
+
+function CategoryTileIcon({
   iconKey,
   className,
 }: {
@@ -182,63 +155,33 @@ function CategoryIcon({
   className?: string;
 }) {
   switch (iconKey) {
-    case "streaming":
+    case "ott":
       return <Tv className={className} aria-hidden="true" />;
-    case "productivity":
-      return <Briefcase className={className} aria-hidden="true" />;
-    case "ai":
-      return <Bot className={className} aria-hidden="true" />;
-    case "developer":
-      return <Code2 className={className} aria-hidden="true" />;
     case "design":
       return <Palette className={className} aria-hidden="true" />;
-    case "services":
+    case "ai":
+      return <Bot className={className} aria-hidden="true" />;
+    case "courses":
+      return <GraduationCap className={className} aria-hidden="true" />;
+    case "software":
     default:
-      return <Sparkles className={className} aria-hidden="true" />;
+      return <Monitor className={className} aria-hidden="true" />;
   }
-}
-
-function isDevOrApiProduct(product: Product): boolean {
-  const slug = product.category?.slug?.toLowerCase() ?? "";
-  const name = `${product.name} ${product.short_description}`.toLowerCase();
-  return slug.includes("dev") || slug.includes("api") || name.includes("api");
-}
-
-function isAiProduct(product: Product): boolean {
-  const slug = product.category?.slug?.toLowerCase() ?? "";
-  const name = `${product.name} ${product.short_description}`.toLowerCase();
-  return (
-    slug.includes("ai") ||
-    name.includes("chatgpt") ||
-    name.includes("claude") ||
-    name.includes("ai ")
-  );
 }
 
 export default async function HomePage() {
   const supabaseConfigured = getBackendConnectionStatus();
 
   let featuredProducts: Product[] = [];
-  let publishedProducts: Product[] = [];
-  let aiProducts: Product[] = [];
-  let activeDeals: ActiveDealWithProduct[] = [];
+  let bestSellers: Product[] = [];
   let categories: Category[] = [];
   let settings: SiteSettings = await getSiteSettings();
   let loadError: string | null = null;
 
   try {
-    [
-      featuredProducts,
-      publishedProducts,
-      aiProducts,
-      activeDeals,
-      categories,
-      settings,
-    ] = await Promise.all([
+    [featuredProducts, bestSellers, categories, settings] = await Promise.all([
       getFeaturedProducts(),
-      getPublishedProducts(),
-      getAiToolProducts(),
-      getActiveDeals(),
+      getBestSellerProducts(),
       getActiveCategories(),
       getSiteSettings(),
     ]);
@@ -248,44 +191,20 @@ export default async function HomePage() {
   }
 
   const businessName = settings.business_name?.trim() || SITE_NAME;
-  const primaryTagline = settings.tagline?.trim() || SITE_TAGLINE;
+  const tagline = settings.tagline?.trim() || SITE_TAGLINE;
+  const bannerTitle = settings.homepage_banner_title?.trim() || HERO_HEADING;
+  const bannerSubtitle =
+    settings.homepage_banner_subtitle?.trim() || HERO_SUPPORTING_TEXT;
 
   const displayFeatured =
     featuredProducts.length > 0
       ? featuredProducts.slice(0, 4)
-      : DEMO_PRODUCTS.filter((p) => p.is_featured).slice(0, 4);
+      : INITIAL_DRAFT_PRODUCTS.filter((p) => p.is_featured).slice(0, 4);
 
-  const popularDemoFallback = DEMO_PRODUCTS.filter((p) =>
-    [
-      "demo-netflix",
-      "demo-microsoft-365",
-      "demo-canva",
-      "demo-amazon-prime-video",
-    ].includes(p.slug)
-  );
-  const displayPopular =
-    publishedProducts.length > 0
-      ? publishedProducts.slice(0, 4)
-      : popularDemoFallback;
-
-  const displayAiTools =
-    aiProducts.length > 0
-      ? aiProducts.slice(0, 4)
-      : DEMO_PRODUCTS.filter(isAiProduct).slice(0, 4);
-
-  const liveDevProducts = publishedProducts.filter(isDevOrApiProduct);
-  const displayDevProducts =
-    liveDevProducts.length > 0
-      ? liveDevProducts.slice(0, 2)
-      : DEMO_PRODUCTS.filter(isDevOrApiProduct).slice(0, 2);
-
-  const supportWhatsAppUrl = buildWhatsAppEnquiryUrl({
-    whatsappNumber: settings.whatsapp_number,
-    productName: "Customer Support",
-    customIntro:
-      settings.whatsapp_default_message ||
-      "Hello Serve Network, I need help choosing a digital product or checking an order.",
-  });
+  const displayBestSellers =
+    bestSellers.length > 0
+      ? bestSellers.slice(0, 4)
+      : INITIAL_DRAFT_PRODUCTS.filter((p) => p.is_best_seller).slice(0, 4);
 
   const categoryCards = STOREFRONT_CATEGORIES.map((blueprint) => {
     const matched = categories.find(
@@ -297,7 +216,6 @@ export default async function HomePage() {
       name: matched?.name || blueprint.name,
       slug: matched?.slug || blueprint.slug,
       description: matched?.description || blueprint.description,
-      accent: blueprint.accent,
       iconKey: blueprint.iconKey,
     };
   });
@@ -310,38 +228,30 @@ export default async function HomePage() {
         href: settings.announcement_link,
       }}
     >
-      <div className="space-y-14 pb-16 pt-6 sm:space-y-20 sm:pb-20 sm:pt-10 lg:space-y-24">
-        {/* HERO SECTION — Digital Commerce Showcase + Layered 3D Clay Composition */}
+      <div className="space-y-16 pb-16 pt-6 sm:space-y-20 sm:pb-20 sm:pt-10 lg:space-y-24">
+        {/* 1. HERO SECTION */}
         <section className="container-page animate-section-in">
-          <div className="clay-card relative overflow-hidden p-5 sm:p-10 lg:p-14">
-            {/* Soft layered decorative pastel clay shapes (commerce aesthetic, non-AI) */}
+          <div className="clay-card relative overflow-hidden border border-primary/15 bg-gradient-to-br from-white via-white to-[#EFF5FD] p-5 sm:p-10 lg:p-14">
             <div
-              className="pointer-events-none absolute -top-16 right-8 hidden size-48 rounded-full bg-[#A995E8]/18 blur-2xl sm:block"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute -bottom-16 left-1/3 hidden size-56 rounded-full bg-[#F5B78D]/18 blur-2xl sm:block"
+              className="pointer-events-none absolute -top-20 right-10 hidden size-64 rounded-full bg-primary/8 blur-3xl sm:block"
               aria-hidden="true"
             />
 
             <div className="relative grid items-center gap-8 sm:gap-10 lg:grid-cols-12">
-              <div className="min-w-0 space-y-5 sm:space-y-6 lg:col-span-7">
-                <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#6D9FE8]/30 bg-[#EFF5FD] px-3 py-1.5 text-xs font-semibold text-[#29589E]">
-                  <ShoppingBag className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">
-                    {businessName} &middot; Digital Products Marketplace
+              <div className="min-w-0 space-y-5 sm:space-y-6 lg:col-span-6 xl:col-span-6">
+                <div className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-primary/25 bg-[#EFF5FD] px-3.5 py-1.5 text-xs font-bold text-primary sm:rounded-full">
+                  <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="break-words">
+                    {businessName} &middot; {tagline}
                   </span>
                 </div>
 
                 <div className="space-y-3">
-                  <h1 className="hero-title font-bold text-foreground break-words">
-                    {primaryTagline}
+                  <h1 className="hero-title font-extrabold text-foreground break-words">
+                    {bannerTitle}
                   </h1>
                   <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-lg">
-                    {HERO_SUPPORTING_TEXT}
-                  </p>
-                  <p className="text-xs font-semibold text-[#29589E]">
-                    {SITE_SUPPORTING_TAGLINE}
+                    {bannerSubtitle}
                   </p>
                 </div>
 
@@ -350,63 +260,42 @@ export default async function HomePage() {
                 <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
                   <Button size="lg" asChild className="w-full sm:w-auto">
                     <Link href="/marketplace">
-                      <span>Explore Marketplace</span>
-                      <ArrowRight className="size-4" />
+                      <ShoppingBag className="size-4" />
+                      <span>Shop Now</span>
                     </Link>
                   </Button>
                   <Button
                     variant="outline"
                     size="lg"
                     asChild
-                    className="w-full border-[#A995E8]/35 bg-[#F4F1FC] text-[#4C3988] hover:bg-[#EAE3FA] sm:w-auto"
+                    className="w-full border-primary/25 bg-white text-primary hover:bg-[#EFF5FD] sm:w-auto"
                   >
-                    <Link href="/categories">Browse Categories</Link>
+                    <Link href="/categories">
+                      <span>Explore Marketplace</span>
+                      <ArrowRight className="size-4" />
+                    </Link>
                   </Button>
-                </div>
-
-                {/* Compact Value Pills */}
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {HERO_VALUE_PILLS.map((pill) => (
-                    <span
-                      key={pill.label}
-                      className="inline-flex items-center gap-2 rounded-full border border-border bg-[#F7F6F2] px-3 py-1 text-xs font-medium text-foreground"
-                    >
-                      <span
-                        className={`size-2 shrink-0 rounded-full ${pill.dot}`}
-                        aria-hidden="true"
-                      />
-                      {pill.label}
-                    </span>
-                  ))}
                 </div>
               </div>
 
-              {/* Right (Desktop) / Below CTAs (Mobile): Layered Storefront Cards */}
-              <div className="relative min-w-0 lg:col-span-5">
-                <div className="clay-panel-blue relative overflow-hidden p-4 sm:p-6">
-                  {/* Soft 3D Clay Geometric Pills (desktop/tablet only to keep mobile crisp) */}
-                  <div
-                    className="pointer-events-none absolute top-3 right-3 hidden size-9 rounded-xl border border-[#F5B78D]/45 bg-[#FDF5EE]/90 shadow-xs sm:block"
-                    aria-hidden="true"
-                  />
-
-                  <div className="mb-3.5 flex items-center justify-between gap-2 sm:mb-4">
-                    <span className="text-xs font-bold tracking-wide text-[#29589E] uppercase">
-                      Popular Storefront Tiles
+              {/* Right: Clean Digital Store Preview Showcase */}
+              <div className="min-w-0 lg:col-span-6 xl:col-span-6">
+                <div className="clay-panel-blue p-4 sm:p-6">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold tracking-wider text-primary uppercase">
+                      Featured Draft Highlights
                     </span>
-                    <span className="shrink-0 rounded-full border border-[#6D9FE8]/30 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#29589E]">
-                      6 Categories
+                    <span className="shrink-0 whitespace-nowrap rounded-full border border-primary/25 bg-white px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                      INR Pricing
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5">
-                    {HERO_COMMERCE_CARDS.map((tile, idx) => (
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    {HERO_PREVIEW_TILES.map((tile) => (
                       <Link
                         key={tile.slug}
                         href={`/products/${tile.slug}`}
-                        className={`group/card clay-card-interactive flex min-w-0 flex-col justify-between gap-2.5 p-3.5 sm:p-4 ${
-                          idx % 2 === 1 ? "lg:translate-y-1.5" : ""
-                        }`}
+                        className="group/card clay-card-interactive flex h-full min-w-0 flex-col justify-between gap-3 p-4"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <ProductLogo
@@ -415,32 +304,32 @@ export default async function HomePage() {
                             categorySlug={tile.categorySlug}
                             size="sm"
                           />
-                          <OfferBadge label="DEMO" tone={tile.pillTone} />
+                          <OfferBadge label="DRAFT" tone="peach" />
                         </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-foreground">
+                        <div className="min-w-0 space-y-1.5">
+                          <p className="text-sm leading-snug font-bold text-foreground break-words">
                             {tile.name}
                           </p>
-                          <p className="truncate text-[11px] font-medium text-muted-foreground">
-                            {tile.tag}
-                          </p>
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 pt-0.5">
+                            <span className="font-mono text-sm font-extrabold text-foreground">
+                              {tile.price}
+                            </span>
+                            <span className="font-mono text-[11px] font-semibold text-primary">
+                              {tile.validity}
+                            </span>
+                          </div>
                         </div>
                       </Link>
                     ))}
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#6D9FE8]/25 bg-white/95 px-3.5 py-2.5 text-xs sm:mt-5 sm:px-4 sm:py-3">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#EFF7F4] text-[#225949]">
-                        <Layers className="size-3.5" aria-hidden="true" />
-                      </span>
-                      <span className="font-semibold text-foreground">
-                        Manual UPI &amp; Clear Plans
-                      </span>
-                    </div>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/15 bg-white px-4 py-2.5 text-xs">
+                    <span className="font-semibold text-foreground">
+                      35 Initial Catalogue Drafts
+                    </span>
                     <Link
                       href="/marketplace"
-                      className="shrink-0 font-semibold text-primary hover:underline"
+                      className="font-bold text-primary hover:underline"
                     >
                       View all &rarr;
                     </Link>
@@ -450,85 +339,30 @@ export default async function HomePage() {
             </div>
 
             {!supabaseConfigured ? (
-              <div className="mt-8 rounded-2xl border border-[#A995E8]/35 bg-[#F4F1FC] px-4 py-3 text-xs text-[#4C3988]">
-                Live Supabase credentials are not configured yet — sample cards
-                are marked{" "}
-                <span className="font-bold">DEMO</span> for preview presentation
-                without fake prices or checkout.
+              <div className="mt-7 rounded-2xl border border-primary/20 bg-white/90 px-4 py-3 text-xs text-muted-foreground">
+                Supabase credentials are not configured yet — showing initial
+                client-provided entries badged{" "}
+                <span className="font-bold text-foreground">DRAFT</span> until
+                verified &amp; published in the Admin Dashboard.
               </div>
             ) : null}
           </div>
         </section>
 
-        {/* SECTION: EXPLORE CATEGORIES (Colorful Pastel Tiles) */}
-        <section id="categories" className="container-page scroll-mt-24 space-y-8">
+        {/* 2. FEATURED PRODUCTS */}
+        <section className="container-page space-y-7">
           <SectionHeader
-            eyebrow="Categories"
-            title="Explore by Category"
-            description="Jump directly into streaming, office suites, creative tools, developer APIs, or digital services."
-            action={
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/categories">
-                  <span>All Categories Page</span>
-                  <ArrowRight className="size-3.5" />
-                </Link>
-              </Button>
-            }
-          />
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {categoryCards.map((cat) => {
-              const style = CATEGORY_TILE_STYLES[cat.accent];
-              return (
-                <Link
-                  key={cat.slug}
-                  href={`/marketplace?category=${encodeURIComponent(cat.slug)}`}
-                  className={`${style.card} group flex flex-col justify-between gap-4 p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-[12px_16px_30px_rgba(30,35,45,0.085)]`}
-                >
-                  <div className="space-y-3.5">
-                    <div
-                      className={`flex size-12 items-center justify-center rounded-2xl border shadow-xs transition-transform duration-200 group-hover:scale-105 ${style.iconBox}`}
-                    >
-                      <CategoryIcon
-                        iconKey={cat.iconKey}
-                        className={`size-5 ${style.iconColor}`}
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <h2 className="text-base font-bold text-foreground">
-                        {cat.name}
-                      </h2>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
-                        {cat.description}
-                      </p>
-                    </div>
-                  </div>
-                  <div
-                    className={`flex items-center gap-1.5 text-xs font-semibold ${style.linkText}`}
-                  >
-                    <span>Browse category</span>
-                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* SECTION: FEATURED PRODUCTS */}
-        <section className="container-page space-y-8">
-          <SectionHeader
-            eyebrow={featuredProducts.length > 0 ? "Featured" : "Demo Preview"}
-            title="Featured Digital Products"
+            eyebrow={featuredProducts.length > 0 ? "Featured" : "Featured Drafts"}
+            title="Featured Products"
             description={
               featuredProducts.length > 0
-                ? "Verified software, streaming plans, and productivity essentials."
-                : "Storefront showcase cards with authentic brand panels. Publish live featured items in Admin to enable cart & checkout."
+                ? "Verified featured digital tools and subscriptions."
+                : "Client draft highlights ready for review and publishing inside Admin."
             }
             action={
-              <Button size="sm" asChild>
-                <Link href="/marketplace">
-                  <span>Open Marketplace</span>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/marketplace?spotlight=featured">
+                  <span>View Featured</span>
                   <ArrowRight className="size-3.5" />
                 </Link>
               </Button>
@@ -536,295 +370,209 @@ export default async function HomePage() {
           />
 
           {loadError ? (
-            <ErrorState
-              title="Catalog temporarily unavailable"
-              description={loadError}
-            />
+            <ErrorState title="Catalog temporarily unavailable" description={loadError} />
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
               {displayFeatured.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  whatsappNumber={settings.whatsapp_number}
+                  whatsappChatUrl={settings.whatsapp_chat_url}
+                />
               ))}
             </div>
           )}
         </section>
 
-        {/* SECTION: VISUAL VARIATION BAND — Popular Subscriptions on Peach + Lavender */}
+        {/* 3. BEST SELLERS */}
         <section className="container-page">
-          <div className="clay-panel-peach space-y-7 p-6 sm:p-10">
+          <div className="clay-panel-blue space-y-7 p-5 sm:p-10">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div className="space-y-2">
-                <OfferBadge label="Popular Subscriptions" tone="peach" />
-                <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  Streaming, Productivity &amp; Design Essentials
-                </h2>
-                <p className="max-w-2xl text-sm text-muted-foreground">
-                  Everyday digital subscriptions side by side across entertainment,
-                  office software, and creative workspaces.
-                </p>
-              </div>
-              <Button variant="outline" size="sm" asChild className="shrink-0">
-                <Link href="/marketplace">
-                  <span>Explore Catalog</span>
-                  <ArrowRight className="size-3.5" />
-                </Link>
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {displayPopular.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION: AI TOOLS & WORKSPACE SUBSCRIPTIONS (Compact Lavender Panel) */}
-        <section className="container-page">
-          <div className="clay-panel-lavender space-y-7 p-6 sm:p-10">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div className="space-y-2">
-                <OfferBadge label="AI Tools & Assistants" tone="lavender" />
-                <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  AI Tools &amp; Subscriptions
-                </h2>
-                <p className="max-w-2xl text-sm text-muted-foreground">
-                  Writing, coding, and productivity AI tool subscriptions alongside
-                  transparent duration options.
-                </p>
-              </div>
-              <Button variant="outline" size="sm" asChild className="shrink-0">
-                <Link href="/marketplace?category=ai-tools-subscriptions">
-                  <span>Browse AI Tools</span>
-                  <ArrowRight className="size-3.5" />
-                </Link>
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {displayAiTools.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION: DEVELOPER TOOLS & APIs (Soft Mint Panel) */}
-        <section className="container-page">
-          <div className="clay-panel-mint space-y-7 p-6 sm:p-10">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div className="space-y-2">
-                <OfferBadge label="Developer Tools & APIs" tone="mint" />
-                <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                  Developer Tools &amp; Structured API Access
-                </h2>
-                <p className="max-w-2xl text-sm text-muted-foreground">
-                  Version control plans and scoped API subscriptions with explicit
-                  validity windows and rate limits.
-                </p>
-              </div>
-              <Button variant="outline" size="sm" asChild className="shrink-0">
-                <Link href="/marketplace?category=developer-tools-apis">
-                  <span>Developer Catalog</span>
-                  <ArrowRight className="size-3.5" />
-                </Link>
-              </Button>
-            </div>
-
-          <div className="grid gap-6 lg:grid-cols-12">
-            <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-8">
-              {displayDevProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-
-            <div className="clay-card flex min-w-0 flex-col justify-between gap-5 p-6 lg:col-span-4">
-                <div className="space-y-3">
-                  <div className="flex size-11 items-center justify-center rounded-2xl border border-[#A7CFC0]/50 bg-[#EFF7F4] text-[#225949]">
-                    <Server className="size-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="text-base font-bold text-foreground">
-                    Clear API Fulfillment Spec
-                  </h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    API products detail access method, validity duration, monthly
-                    quotas, and server-side provisioning without exposing secret
-                    keys in client code.
-                  </p>
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-white px-3 py-0.5 text-xs font-bold text-primary">
+                  <Award className="size-3.5" aria-hidden="true" />
+                  <span>Popular Picks</span>
                 </div>
-                <ul className="space-y-2.5 border-t border-border pt-4 text-xs font-medium text-foreground">
-                  <li className="flex items-center gap-2">
-                    <Cpu className="size-3.5 shrink-0 text-[#225949]" />
-                    <span>Scoped workspace tokens &amp; rate-limited endpoints</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <ShieldCheck className="size-3.5 shrink-0 text-[#225949]" />
-                    <span>No client-exposed credentials or hidden quotas</span>
-                  </li>
-                </ul>
+                <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                  Best Sellers
+                </h2>
+                <p className="max-w-2xl text-sm text-muted-foreground">
+                  Top-requested streaming, design, AI, and productivity listings.
+                </p>
               </div>
+              <Button variant="outline" size="sm" asChild className="bg-white">
+                <Link href="/marketplace?spotlight=bestsellers">
+                  <span>See Best Sellers</span>
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              {displayBestSellers.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  whatsappNumber={settings.whatsapp_number}
+                  whatsappChatUrl={settings.whatsapp_chat_url}
+                />
+              ))}
             </div>
           </div>
         </section>
 
-        {/* SECTION: LATEST OFFERS (Coral Accent) */}
-        <section className="container-page space-y-8">
+        {/* 4. ALL PRODUCT CATEGORIES */}
+        <section id="categories" className="container-page scroll-mt-24 space-y-7">
           <SectionHeader
-            eyebrow="Promotions"
-            title="Latest Deals & Offers"
-            description="Only active offers verified against start and expiry timestamps in Supabase appear here."
+            eyebrow="Browse Storefront"
+            title="All Product Categories"
+            description="Explore all 5 digital product categories configured on Serve Network."
             action={
-              <Button variant="ghost" size="sm" asChild>
-                <Link href="/marketplace?deals=true">
-                  <span>Filter Active Offers</span>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/categories">
+                  <span>Categories Page</span>
                   <ArrowRight className="size-3.5" />
                 </Link>
               </Button>
             }
           />
 
-          {activeDeals.length === 0 ? (
-            <EmptyState
-              icon={<Percent className="size-5 text-[#8F332B]" aria-hidden="true" />}
-              title="No active promotional offers right now"
-              description="Standard catalog plans remain available across categories. Configured promotions from the Admin Dashboard appear here while active."
-              className="clay-panel-coral"
-              action={
-                <Button variant="outline" size="sm" asChild>
-                  <Link href="/marketplace">Browse Marketplace Plans</Link>
-                </Button>
-              }
-            />
-          ) : (
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {activeDeals.map((deal) => (
-                <div
-                  key={deal.id}
-                  className="clay-panel-coral flex flex-col justify-between gap-4 p-6 transition-transform duration-200 hover:-translate-y-1"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <OfferBadge
-                        label={deal.label}
-                        tone="coral"
-                        isStudent={deal.is_student_offer}
-                      />
-                      {deal.discount_type && deal.discount_value != null ? (
-                        <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-[#8F332B]">
-                          {deal.discount_type === "percentage"
-                            ? `${deal.discount_value}% Off`
-                            : `${formatCurrency(deal.discount_value)} Off`}
-                        </span>
-                      ) : null}
-                    </div>
-                    <h3 className="text-lg font-bold text-foreground">
-                      {deal.product?.name ?? "Catalog Offer"}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {deal.description || deal.product?.short_description || ""}
-                    </p>
-                  </div>
-                  <Button variant="outline" size="sm" asChild>
-                    <Link
-                      href={
-                        deal.product?.slug
-                          ? `/products/${deal.product.slug}`
-                          : "/marketplace?deals=true"
-                      }
-                    >
-                      <span>View Eligible Plans</span>
-                      <ArrowRight className="size-3.5" />
-                    </Link>
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* SECTION: HOW ORDERING WORKS */}
-        <section className="container-page space-y-8">
-          <SectionHeader
-            eyebrow="Ordering Workflow"
-            title="How Serve Network Works"
-            description="A transparent checkout and manual UPI verification flow."
-          />
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {HOW_IT_WORKS_STEPS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.step} className="clay-card space-y-4 p-6">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`rounded-full border px-3 py-1 font-mono text-xs font-bold ${item.badgeClass}`}
-                    >
-                      Step {item.step}
-                    </span>
-                    <div className="flex size-10 items-center justify-center rounded-xl border border-border bg-[#F7F6F2]">
-                      <Icon className="size-4 text-foreground" aria-hidden="true" />
-                    </div>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {categoryCards.map((cat) => (
+              <Link
+                key={cat.slug}
+                href={`/marketplace?category=${encodeURIComponent(cat.slug)}`}
+                className="clay-card-interactive group flex flex-col justify-between gap-4 p-6"
+              >
+                <div className="space-y-3.5">
+                  <div className="flex size-12 items-center justify-center rounded-2xl border border-primary/20 bg-[#EFF5FD] text-primary transition-transform duration-200 group-hover:scale-105">
+                    <CategoryTileIcon iconKey={cat.iconKey} className="size-5" />
                   </div>
                   <div className="space-y-1.5">
                     <h3 className="text-base font-bold text-foreground">
-                      {item.title}
+                      {cat.name}
                     </h3>
                     <p className="text-sm leading-relaxed text-muted-foreground">
-                      {item.description}
+                      {cat.description}
                     </p>
                   </div>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
+                  <span>Browse Category</span>
+                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. WHY CHOOSE SERVE NETWORK? */}
+        <section className="container-page space-y-7">
+          <SectionHeader
+            eyebrow="Store Standards"
+            title="Why Choose Serve Network?"
+            description="Clear plan listings, privacy-safe fulfillment, and responsive support."
+          />
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {WHY_CHOOSE_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="clay-card space-y-3.5 p-6">
+                  <div
+                    className={`flex size-11 items-center justify-center rounded-2xl border ${item.iconBox}`}
+                  >
+                    <Icon className="size-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-base font-bold text-foreground">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {item.description}
+                  </p>
                 </div>
               );
             })}
           </div>
         </section>
 
-        {/* SECTION: WHATSAPP COMMUNITY */}
+        {/* 6. CUSTOMER REVIEWS (Clearly Labelled Placeholders — Zero Fake Reviews) */}
+        <section className="container-page space-y-7">
+          <SectionHeader
+            eyebrow="Reviews Placeholder"
+            title="Customer Reviews"
+            description="Verified customer feedback will appear here once submitted by real buyers. No fake reviews or ratings are displayed."
+          />
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {PLACEHOLDER_REVIEW_SLOTS.map((slot) => (
+              <div
+                key={slot.label}
+                className="clay-card flex flex-col justify-between gap-3 border-dashed border-primary/25 p-6"
+              >
+                <div className="space-y-2">
+                  <span className="inline-block rounded-full border border-border bg-[#EFF3FA] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                    {slot.label}
+                  </span>
+                  <h3 className="text-base font-bold text-foreground">
+                    {slot.heading}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {slot.note}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 border-t border-border pt-3 text-xs font-medium text-subtle-foreground">
+                  <CheckCircle2 className="size-3.5 text-primary" />
+                  <span>Placeholder until verified review data is supplied</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 7. FREQUENTLY ASKED QUESTIONS */}
+        <section className="container-page space-y-7">
+          <SectionHeader
+            eyebrow="FAQ"
+            title="Frequently Asked Questions"
+            description="Quick answers on WhatsApp enquiries, draft listings, activation, and admin controls."
+          />
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            {HOME_FAQS.map((faq) => (
+              <div key={faq.q} className="clay-card space-y-2 p-6">
+                <h3 className="flex items-start gap-2 text-sm font-bold text-foreground">
+                  <HelpCircle
+                    className="mt-0.5 size-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span>{faq.q}</span>
+                </h3>
+                <p className="pl-6 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {faq.a}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 8. WHATSAPP SUPPORT SECTION (Separate Support Business QR) */}
+        <WhatsAppSupportSection settings={settings} />
+
+        {/* 9. COMMUNITY JOINING SECTION (Separate Invite Link + QR) */}
         <CommunitySection settings={settings} />
 
-        {/* SECTION: CUSTOMER SUPPORT */}
-        <section className="container-page space-y-6">
-          <div className="clay-panel-blue flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-10">
-            <div className="max-w-2xl space-y-2.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#6D9FE8]/35 bg-white px-3 py-1 text-xs font-semibold text-[#29589E]">
-                <Headphones className="size-3.5" aria-hidden="true" />
-                <span>Customer Support</span>
-              </div>
-              <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                Need Assistance?
-              </h2>
-              <p className="text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-                Questions about plan availability, UPI payment verification, or
-                API quotas? Reach out through our configured support channels.
-              </p>
-              {settings.support_email ? (
-                <p className="flex items-center gap-2 pt-1 text-xs font-semibold text-foreground">
-                  <Mail className="size-3.5 text-[#29589E]" aria-hidden="true" />
-                  <span>Support Email: {settings.support_email}</span>
-                </p>
-              ) : null}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              {supportWhatsAppUrl ? (
-                <Button size="lg" asChild>
-                  <a
-                    href={supportWhatsAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <MessageSquare className="size-4" />
-                    <span>WhatsApp Support</span>
-                  </a>
-                </Button>
-              ) : null}
-              <Button variant="outline" size="lg" asChild>
-                <Link href="/contact">Contact Page</Link>
-              </Button>
-            </div>
+        {/* Compliance Footer Notice */}
+        <section className="container-page space-y-4 text-center">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-primary">
+            <Headphones className="size-3.5" aria-hidden="true" />
+            <span>Need more help? Visit our Contact &amp; Support page</span>
+            <Link href="/contact" className="underline underline-offset-4">
+              Contact Desk &rarr;
+            </Link>
           </div>
-
-          <p className="text-center text-xs leading-relaxed text-subtle-foreground">
+          <p className="mx-auto max-w-4xl text-xs leading-relaxed text-subtle-foreground">
             {COMPLIANCE_DISCLOSURE}
           </p>
         </section>

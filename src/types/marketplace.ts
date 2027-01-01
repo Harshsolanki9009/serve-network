@@ -17,6 +17,14 @@ export type PaymentVerificationStatus =
   | "verified"
   | "rejected";
 
+export type EnquiryStatus = "new" | "in_progress" | "resolved" | "archived";
+
+export interface ProductExternalLink {
+  title: string;
+  url: string;
+  kind?: "reference" | "tutorial" | "product";
+}
+
 export interface Profile {
   id: string;
   email: string;
@@ -88,9 +96,16 @@ export interface Product {
   logo_url: string | null;
   availability_status: AvailabilityStatus;
   is_featured: boolean;
+  is_best_seller?: boolean;
+  popularity_score?: number;
   is_student_offer: boolean;
   offer_label: string | null;
   authorization_note: string | null;
+  activation_method?: string | null;
+  activation_instructions?: string | null;
+  warranty_info?: string | null;
+  important_notes?: string | null;
+  external_links?: ProductExternalLink[] | null;
   is_published: boolean;
   sort_order: number;
   created_at: string;
@@ -99,8 +114,27 @@ export interface Product {
   plans?: Plan[];
   offers?: Offer[];
   isDemo?: boolean;
+  isDraftListing?: boolean;
+  draftPriceInr?: number;
+  draftValidity?: string;
   demoFeatures?: string[];
   apiDeliveryDetails?: ApiDeliveryDetails;
+}
+
+export interface Enquiry {
+  id: string;
+  product_id: string | null;
+  customer_name: string;
+  customer_email: string | null;
+  customer_phone: string | null;
+  product_name: string | null;
+  selected_plan: string | null;
+  message: string;
+  source: string;
+  status: EnquiryStatus;
+  admin_notes: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface Order {
@@ -164,11 +198,15 @@ export interface SiteSettings {
   upi_qr_image_url: string | null;
   upi_instructions: string | null;
   whatsapp_number: string | null;
+  whatsapp_chat_url?: string | null;
+  whatsapp_support_qr_url?: string | null;
   whatsapp_default_message: string | null;
   community_invite_url: string | null;
   community_qr_image_url: string | null;
   community_title: string | null;
   community_description: string | null;
+  homepage_banner_title?: string | null;
+  homepage_banner_subtitle?: string | null;
   announcement_enabled: boolean;
   announcement_text: string | null;
   announcement_link: string | null;
@@ -187,6 +225,6 @@ export interface CartItem {
   durationLabel: string;
   unitPrice: number;
   currency: string;
-  quantity: number;
   isStudentEligible: boolean;
+  quantity: number;
 }

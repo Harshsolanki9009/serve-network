@@ -28,13 +28,46 @@ export function AvailabilityBadge({ status, className }: AvailabilityBadgeProps)
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-tight",
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-tight",
         current.wrapper,
         className
       )}
     >
-      <span className={cn("size-1.5 rounded-full", current.dot)} aria-hidden="true" />
+      <span className={cn("size-1.5 shrink-0 rounded-full", current.dot)} aria-hidden="true" />
       <span>{AVAILABILITY_LABELS[status]}</span>
+    </span>
+  );
+}
+
+interface DraftStatusBadgeProps {
+  mode?: "draft" | "demo";
+  className?: string;
+}
+
+export function DraftStatusBadge({
+  mode = "draft",
+  className,
+}: DraftStatusBadgeProps) {
+  const isDemo = mode === "demo";
+
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-tight",
+        isDemo
+          ? "border-[#A995E8]/45 bg-[#F4F1FC] text-[#4C3988]"
+          : "border-[#F5B78D]/60 bg-[#FDF5EE] text-[#7D4620]",
+        className
+      )}
+    >
+      <span
+        className={cn(
+          "size-1.5 shrink-0 rounded-full",
+          isDemo ? "bg-[#7C6FD6]" : "bg-[#DF8E56]"
+        )}
+        aria-hidden="true"
+      />
+      <span>{isDemo ? "Demo Preview" : "Draft / Pending Review"}</span>
     </span>
   );
 }
@@ -80,7 +113,7 @@ export function OfferBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase",
+        "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[9.5px] leading-3.5 font-bold tracking-wide uppercase",
         toneClasses[resolvedTone],
         className
       )}

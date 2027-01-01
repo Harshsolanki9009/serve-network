@@ -1,50 +1,79 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Layers, ShoppingBag } from "lucide-react";
+import {
+  ArrowUpRight,
+  Clock,
+  KeyRound,
+  MessageSquare,
+  ShieldCheck,
+  ShoppingBag,
+} from "lucide-react";
+import { cn } from "cn";
 import { useCart } from "@/components/cart/cart-provider";
 import {
   ProductLogo,
   getProductAccentTheme,
 } from "@/components/marketplace/product-logo";
 import { formatCurrency } from "@/lib/format";
+import { buildWhatsAppEnquiryUrl } from "@/lib/whatsapp";
 import type { Product } from "@/types/marketplace";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { AvailabilityBadge, OfferBadge } from "@/components/ui/status-badge";
+  AvailabilityBadge,
+  DraftStatusBadge,
+  OfferBadge,
+} from "@/components/ui/status-badge";
 
 interface ProductCardProps {
   product: Product;
+  whatsappNumber?: string | null;
+  whatsappChatUrl?: string | null;
   className?: string;
 }
 
-export function ProductCard({ product, className }: ProductCardProps) {
+export function ProductCard({
+  product,
+  whatsappNumber,
+  whatsappChatUrl,
+  className,
+}: ProductCardProps) {
   const { addItem, setDrawerOpen } = useCart();
 
-  const isDemo = Boolean(product.isDemo);
-  const activePlans = isDemo
-    ? []
-    : (product.plans ?? []).filter((p) => p.is_active);
+  const isDraftListing = Boolean(product.isDraftListing || !product.is_published);
+  const isDemoOnly = Boolean(product.isDemo && !product.isDraftListing);
+  const isNonCheckoutListing = Boolean(
+    product.isDemo || product.isDraftListing || !product.is_published
+  );
+
+  const activePlans =
+    product.isDemo && !product.isDraftListing
+      ? []
+      : (product.plans ?? []).filter((p) => p.is_active);
+
   const lowestPlan =
     activePlans.length > 0
       ? [...activePlans].sort((a, b) => a.price - b.price)[0]
       : null;
 
-  const canQuickAdd =
-    !isDemo &&
+  const displayPrice = lowestPlan
+    ? formatCurrency(lowestPlan.price, lowestPlan.currency)
+    : product.draftPriceInr != null
+      ? formatCurrency(product.draftPriceInr, "INR")
+      : null;
+
+  const displayValidity =
+    lowestPlan?.duration_label || product.draftValidity || "Configured per plan";
+
+  const canCartAdd =
+    !isNonCheckoutListing &&
     lowestPlan !== null &&
     product.availability_status !== "unavailable" &&
     lowestPlan.availability_status !== "unavailable";
 
   const activeOfferBadge =
-    !isDemo ? product.offer_label || product.offers?.[0]?.label || null : null;
+    product.offer_label || product.offers?.[0]?.label || null;
 
   const theme = getProductAccentTheme(
     product.slug,
@@ -52,8 +81,16 @@ export function ProductCard({ product, className }: ProductCardProps) {
     product.category?.slug
   );
 
+  const whatsappBuyUrl = buildWhatsAppEnquiryUrl({
+    whatsappNumber,
+    whatsappChatUrl,
+    productName: product.name,
+    durationLabel: displayValidity,
+    priceText: displayPrice,
+  });
+
   function handleQuickAdd() {
-    if (!lowestPlan || !canQuickAdd || isDemo) return;
+    if (!lowestPlan || !canCartAdd) return;
     addItem({
       productId: product.id,
       productName: product.name,
@@ -72,14 +109,21 @@ export function ProductCard({ product, className }: ProductCardProps) {
 
   return (
     <Card
-      className={`group/card clay-card-interactive relative flex h-full min-w-0 flex-col overflow-hidden ${className ?? ""}`}
+      className={cn(
+        "group/card clay-card-interactive relative flex h-full min-w-0 flex-col gap-0 overflow-hidden py-0",
+        className
+      )}
     >
-      {/* Subtle product-specific pastel top ribbon */}
-      <div className={`h-1.5 w-full shrink-0 ${theme.topStrip}`} aria-hidden="true" />
+      {/* Top brand accent strip flush to card top edge */}
+      <div
+        className={cn("h-1.5 w-full shrink-0", theme.topStrip)}
+        aria-hidden="true"
+      />
 
-      {/* TOP: Colored Logo Container + Badges */}
-      <CardHeader className="min-w-0 space-y-3.5 p-5 pt-5">
-        <div className="flex items-start justify-between gap-2.5">
+      {/* Main content container */}
+      <div className="flex min-w-0 flex-1 flex-col gap-3.5 p-5">
+        {/* Top Row: Logo & compact non-overlapping badges within fixed min-height */}
+        <div className="flex min-h-17 items-start justify-between gap-2.5">
           <ProductLogo
             name={product.name}
             slug={product.slug}
@@ -87,10 +131,18 @@ export function ProductCard({ product, className }: ProductCardProps) {
             categorySlug={product.category?.slug}
             size="md"
           />
-          <div className="flex min-w-0 flex-wrap justify-end gap-1.5">
-            {isDemo ? <OfferBadge label="DEMO" tone="demo" /> : null}
-            {!isDemo && product.is_featured ? (
-              <OfferBadge label="Featured" tone="blue" />
+
+          <div className="flex min-w-0 flex-1 flex-wrap items-start justify-end gap-1">
+            {isDraftListing ? (
+              <OfferBadge label="DRAFT" tone="peach" />
+            ) : isDemoOnly ? (
+              <OfferBadge label="DEMO" tone="demo" />
+            ) : null}
+            {product.is_best_seller ? (
+              <OfferBadge label="Best Seller" tone="blue" />
+            ) : null}
+            {product.is_featured ? (
+              <OfferBadge label="Featured" tone="primary" />
             ) : null}
             {activeOfferBadge ? (
               <OfferBadge label={activeOfferBadge} tone="coral" />
@@ -98,115 +150,140 @@ export function ProductCard({ product, className }: ProductCardProps) {
           </div>
         </div>
 
-        {/* MIDDLE: Category, Product Name, Short Description */}
+        {/* Category, Title & Short Description with exact vertical rhythm */}
         <div className="min-w-0 space-y-1.5">
           {product.category ? (
-            <p className={`truncate text-xs font-semibold ${theme.categoryColor}`}>
+            <p
+              className={cn(
+                "min-h-4 text-xs leading-4 font-semibold break-words",
+                theme.categoryColor
+              )}
+            >
               {product.category.name}
             </p>
           ) : null}
-          <CardTitle className="break-words text-lg font-bold tracking-tight text-foreground">
+
+          <h3 className="min-h-12 text-base leading-6 font-bold tracking-tight text-foreground break-words">
             <Link
               href={`/products/${product.slug}`}
               className="underline-offset-4 transition-colors hover:text-primary hover:underline"
             >
               {product.name}
             </Link>
-          </CardTitle>
-          <CardDescription className="line-clamp-2 min-h-[2.6rem] break-words text-sm leading-relaxed text-muted-foreground">
+          </h3>
+
+          <p className="line-clamp-2 min-h-10 text-[13px] leading-5 text-muted-foreground break-words">
             {product.short_description}
-          </CardDescription>
+          </p>
         </div>
-      </CardHeader>
 
-      {/* BOTTOM: Starting Price & Availability */}
-      <CardContent className="mt-auto min-w-0 space-y-2.5 px-5 pt-0 pb-5">
-        <div className="clay-inset p-3.5">
-          {isDemo ? (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-foreground">
-                  Demo Showcase
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  Pricing set in Admin
-                </p>
-              </div>
-              <span className="shrink-0 rounded-full border border-border bg-white px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
-                Preview
-              </span>
-            </div>
-          ) : lowestPlan ? (
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-xs text-muted-foreground">
-                    {activePlans.length > 1 ? "Starting from" : lowestPlan.name}
-                  </p>
-                  <p className="font-mono text-xs font-medium text-foreground">
-                    {lowestPlan.duration_label} &middot; {activePlans.length}{" "}
-                    {activePlans.length === 1 ? "plan" : "plans"}
-                  </p>
-                </div>
-                <p className="shrink-0 font-mono text-lg font-bold text-foreground">
-                  {formatCurrency(lowestPlan.price, lowestPlan.currency)}
-                </p>
-              </div>
-              <div className="pt-0.5">
-                <AvailabilityBadge status={product.availability_status} />
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-muted-foreground">
-                Plans pending admin setup
+        {/* Aligned Price & Validity Panel */}
+        <div className="rounded-2xl border border-primary/15 bg-[#F4F8FF] p-3.5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold tracking-wide text-primary uppercase">
+                {isDraftListing ? "Draft Price" : "Price"}
               </p>
-              <AvailabilityBadge status={product.availability_status} />
+              <p className="mt-0.5 font-mono text-xl leading-tight font-extrabold whitespace-nowrap text-foreground">
+                {displayPrice ?? "Enquire"}
+              </p>
             </div>
-          )}
+            <div className="min-w-0 text-right">
+              <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                Validity
+              </p>
+              <p className="mt-1 inline-flex items-center justify-end gap-1 font-mono text-xs leading-snug font-semibold text-foreground break-words">
+                <Clock
+                  className="size-3.5 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span>{displayValidity}</span>
+              </p>
+            </div>
+          </div>
         </div>
-      </CardContent>
 
-      <CardFooter className="flex flex-wrap items-center gap-2 border-t border-border bg-[#FAF9F6] px-5 py-3.5">
-        <Button variant="outline" size="sm" asChild className="min-h-10 flex-1 sm:min-h-9 sm:flex-initial">
-          <Link href={`/products/${product.slug}`}>
-            <span>View Details</span>
-            <ArrowUpRight className="size-3.5" />
-          </Link>
-        </Button>
+        {/* Activation, Warranty & Status anchored cleanly to fill remaining height */}
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 text-xs leading-relaxed text-muted-foreground">
+          <div className="space-y-2">
+            <p className="flex items-start gap-2">
+              <KeyRound
+                className="mt-0.5 size-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span className="min-w-0 break-words">
+                <span className="font-semibold text-foreground">
+                  Activation:{" "}
+                </span>
+                {product.activation_method || "Pending admin verification"}
+              </span>
+            </p>
+            <p className="flex items-start gap-2">
+              <ShieldCheck
+                className="mt-0.5 size-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span className="min-w-0 break-words">
+                <span className="font-semibold text-foreground">
+                  Warranty:{" "}
+                </span>
+                {product.warranty_info || "Pending admin verification"}
+              </span>
+            </p>
+          </div>
 
-        {isDemo ? (
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled
-            className="min-h-10 flex-1 sm:ml-auto sm:min-h-9 sm:flex-initial"
-          >
-            <span>Demo Only</span>
-          </Button>
-        ) : activePlans.length > 1 && canQuickAdd ? (
-          <Button
-            size="sm"
-            asChild
-            className="min-h-10 flex-1 sm:ml-auto sm:min-h-9 sm:flex-initial"
-          >
-            <Link href={`/products/${product.slug}`}>
-              <Layers className="size-3.5" />
-              <span>Select Plan</span>
-            </Link>
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            {isDraftListing ? (
+              <DraftStatusBadge mode="draft" />
+            ) : isDemoOnly ? (
+              <DraftStatusBadge mode="demo" />
+            ) : (
+              <AvailabilityBadge status={product.availability_status} />
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Consistent Card Footer Actions */}
+      <div className="flex flex-col items-stretch gap-2 border-t border-border bg-[#FAFBFD] px-5 py-4">
+        {whatsappBuyUrl ? (
+          <Button size="sm" asChild className="min-h-10 w-full">
+            <a href={whatsappBuyUrl} target="_blank" rel="noopener noreferrer">
+              <MessageSquare className="size-3.5" />
+              <span>Buy via WhatsApp</span>
+            </a>
           </Button>
         ) : (
-          <Button
-            size="sm"
-            onClick={handleQuickAdd}
-            disabled={!canQuickAdd}
-            className="min-h-10 flex-1 sm:ml-auto sm:min-h-9 sm:flex-initial"
-          >
-            <ShoppingBag className="size-3.5" />
-            <span>{canQuickAdd ? "Add to Cart" : "Unavailable"}</span>
+          <Button size="sm" asChild className="min-h-10 w-full">
+            <Link href="/contact">
+              <MessageSquare className="size-3.5" />
+              <span>Enquire Now</span>
+            </Link>
           </Button>
         )}
-      </CardFooter>
+
+        <div className="flex w-full items-center gap-2">
+          <Button variant="outline" size="sm" asChild className="min-h-9 flex-1">
+            <Link href={`/products/${product.slug}`}>
+              <span>View Details</span>
+              <ArrowUpRight className="size-3.5" />
+            </Link>
+          </Button>
+
+          {canCartAdd ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={handleQuickAdd}
+              className="min-h-9 flex-1"
+            >
+              <ShoppingBag className="size-3.5" />
+              <span>Add to Cart</span>
+            </Button>
+          ) : null}
+        </div>
+      </div>
     </Card>
   );
 }

@@ -8,7 +8,12 @@ import {
 } from "@/lib/validators/payment-proof";
 
 const SITE_ASSETS_BUCKET = "site-assets";
-const ALLOWED_FOLDERS = new Set(["product-logos", "upi-qr", "community-qr"]);
+const ALLOWED_FOLDERS = new Set([
+  "product-logos",
+  "upi-qr",
+  "community-qr",
+  "support-qr",
+]);
 
 export async function POST(request: Request) {
   const auth = await requireAdminApi();

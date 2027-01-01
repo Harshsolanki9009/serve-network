@@ -1,4 +1,5 @@
 import type { Category, Product } from "@/types/marketplace";
+import { getDraftProductBySlug } from "@/lib/data/initial-draft-catalog";
 
 const DEMO_TIMESTAMP = "2026-01-01T00:00:00.000Z";
 
@@ -383,5 +384,8 @@ export const DEMO_PRODUCTS: Product[] = [
 ];
 
 export function getDemoProductBySlug(slug: string): Product | null {
-  return DEMO_PRODUCTS.find((item) => item.slug === slug) ?? null;
+  return (
+    DEMO_PRODUCTS.find((item) => item.slug === slug) ??
+    getDraftProductBySlug(slug)
+  );
 }

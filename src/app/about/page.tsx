@@ -103,7 +103,7 @@ export default async function AboutPage() {
             </h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
               Built for professionals, creators, developers, businesses,
-              students, and everyday users across six clear categories.
+              students, and everyday users across five clear categories.
             </p>
           </div>
 

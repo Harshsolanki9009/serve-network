@@ -3,34 +3,68 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {
-  DEMO_CATEGORIES,
-  DEMO_PRODUCTS,
-  getDemoProductBySlug,
-} from "../src/lib/data/demo-catalog.ts";
+  DRAFT_CATEGORIES,
+  INITIAL_DRAFT_PRODUCTS,
+  getDraftProductBySlug,
+} from "../src/lib/data/initial-draft-catalog.ts";
 import {
+  DEFAULT_COMMUNITY_INVITE_URL,
+  DEFAULT_SUPPORT_EMAIL,
+  DEFAULT_WHATSAPP_SUPPORT_CHAT_URL,
+  HERO_HEADING,
   PRIMARY_NAV_LINKS,
   SITE_NAME,
   SITE_TAGLINE,
   STOREFRONT_CATEGORIES,
 } from "../src/lib/constants.ts";
+import {
+  buildWhatsAppEnquiryUrl,
+  buildWhatsAppPurchaseMessage,
+} from "../src/lib/whatsapp.ts";
+import {
+  enquirySubmissionSchema,
+  productMutationSchema,
+} from "../src/lib/validators/admin.ts";
 
 const ROOT = process.cwd();
 
-test("business identity and separated navigation routes match Serve Network specification", () => {
-  assert.equal(SITE_NAME, "Serve Network");
-  assert.equal(SITE_TAGLINE, "Your Digital World. One Marketplace.");
-  assert.equal(STOREFRONT_CATEGORIES.length, 6);
+test("business identity, support defaults, and navigation routes match client specification", () => {
+  assert.equal(SITE_NAME, "SERVE NETWORK");
+  assert.equal(SITE_TAGLINE, "Your One-Stop Digital Store");
+  assert.equal(HERO_HEADING, "Everything Digital, All in One Place.");
+  assert.equal(DEFAULT_SUPPORT_EMAIL, "lodhiboss99@gmail.com");
+  assert.equal(
+    DEFAULT_COMMUNITY_INVITE_URL,
+    "https://chat.whatsapp.com/EDmcyXkPnOK26Oe62BN2Pu?s=cl&p=a&iam=2"
+  );
+  assert.equal(
+    DEFAULT_WHATSAPP_SUPPORT_CHAT_URL,
+    "https://wa.me/message/PWS4KUFR5FVXM1?src=qr"
+  );
+  assert.equal(STOREFRONT_CATEGORIES.length, 5);
 
-  const slugs = new Set(STOREFRONT_CATEGORIES.map((c) => c.slug));
-  assert.equal(slugs.size, 6);
-
-  const expectedRoutes = ["/", "/marketplace", "/categories", "/about", "/contact", "/cart"];
+  const expectedRoutes = [
+    "/",
+    "/marketplace",
+    "/categories",
+    "/about",
+    "/contact",
+    "/cart",
+  ];
   assert.deepEqual(
     PRIMARY_NAV_LINKS.map((l) => l.href),
     expectedRoutes
   );
 
-  for (const route of ["categories", "cart", "marketplace", "about", "contact", "checkout"]) {
+  for (const route of [
+    "categories",
+    "cart",
+    "marketplace",
+    "about",
+    "contact",
+    "checkout",
+    "admin/enquiries",
+  ]) {
     assert.ok(
       fs.existsSync(path.join(ROOT, "src/app", route, "page.tsx")),
       `Missing expected route page: src/app/${route}/page.tsx`
@@ -38,55 +72,72 @@ test("business identity and separated navigation routes match Serve Network spec
   }
 });
 
-test("demo catalog stays strictly isolated, badged, and non-purchasable", () => {
-  assert.ok(DEMO_PRODUCTS.length >= 8);
-  assert.equal(Object.keys(DEMO_CATEGORIES).length, 6);
+test("initial draft catalogue has all 35 client entries kept unpublished and separated", () => {
+  assert.equal(Object.keys(DRAFT_CATEGORIES).length, 5);
+  assert.equal(INITIAL_DRAFT_PRODUCTS.length, 35);
 
-  for (const product of DEMO_PRODUCTS) {
-    assert.equal(product.isDemo, true, `${product.name} must set isDemo=true`);
-    assert.equal(
-      (product.plans ?? []).length,
-      0,
-      `${product.name} must have zero purchasable plans or invented prices`
-    );
-    assert.equal(
-      product.offers?.length ?? 0,
-      0,
-      `${product.name} must not invent live promotional offers`
-    );
-    assert.ok(
-      product.id.startsWith("demo-"),
-      `${product.name} must use demo- prefixed id`
-    );
-    assert.equal(getDemoProductBySlug(product.slug)?.id, product.id);
+  for (const product of INITIAL_DRAFT_PRODUCTS) {
+    assert.equal(product.is_published, false, `${product.name} must default to unpublished draft`);
+    assert.equal(product.isDraftListing, true);
+    assert.ok(product.draftPriceInr && product.draftPriceInr > 0);
+    assert.equal(getDraftProductBySlug(product.slug)?.id, product.id);
   }
-
-  const homepage = fs.readFileSync(path.join(ROOT, "src/app/page.tsx"), "utf8");
-  assert.ok(homepage.includes('slug: "demo-netflix"'));
-  assert.ok(homepage.includes('slug: "demo-microsoft-365"'));
 });
 
-test("globals.css enforces Colorful Clean Light Claymorphism palette and section panels", () => {
-  const css = fs.readFileSync(path.join(ROOT, "src/app/globals.css"), "utf8");
-  for (const token of [
-    "#F7F6F2",
-    "#FFFFFF",
-    "#202124",
-    "#747780",
-    "#6D9FE8",
-    "#A995E8",
-    "#F28D83",
-    "#F5B78D",
-    "#A7CFC0",
-    "#E8E8E5",
-    ".clay-card",
-    ".clay-inset",
-    ".clay-panel-blue",
-    ".clay-panel-lavender",
-    ".clay-panel-peach",
-    ".clay-panel-mint",
-    ".clay-panel-coral",
-  ]) {
-    assert.ok(css.includes(token), `globals.css missing design token: ${token}`);
-  }
+test("WhatsApp purchase helper generates exact required pre-filled message format", () => {
+  const message = buildWhatsAppPurchaseMessage({
+    productName: "Canva Pro",
+    priceText: "199",
+    durationLabel: "3 Years",
+  });
+
+  assert.equal(
+    message,
+    "Hello Serve Network! I want to purchase:\nProduct: Canva Pro\nPrice: ₹199\nValidity: 3 Years\nPlease share the details."
+  );
+
+  const url = buildWhatsAppEnquiryUrl({
+    whatsappNumber: "+91 9876543210",
+    productName: "Canva Pro",
+    priceText: "₹199",
+    durationLabel: "3 Years",
+  });
+  assert.ok(url?.startsWith("https://wa.me/919876543210?text="));
+
+  const fallbackQrUrl = buildWhatsAppEnquiryUrl({
+    whatsappNumber: null,
+    whatsappChatUrl: DEFAULT_WHATSAPP_SUPPORT_CHAT_URL,
+    productName: "Canva Pro",
+    priceText: "₹199",
+    durationLabel: "3 Years",
+  });
+  assert.ok(
+    fallbackQrUrl?.startsWith("https://wa.me/message/PWS4KUFR5FVXM1")
+  );
+});
+
+test("validators support external product links and enquiry submissions", () => {
+  const prod = productMutationSchema.safeParse({
+    name: "Canva Pro",
+    slug: "canva-pro-3y",
+    short_description: "Verified Canva design seat.",
+    description: "- 3 Years access\n- Full brand kit tools",
+    availability_status: "available",
+    is_best_seller: true,
+    popularity_score: 90,
+    activation_method: "Email Invitation",
+    warranty_info: "Full duration replacement support",
+    external_links: [
+      { title: "Official Help", url: "https://www.canva.com/help", kind: "reference" },
+    ],
+  });
+  assert.equal(prod.success, true);
+
+  const enq = enquirySubmissionSchema.safeParse({
+    customer_name: "Aarav",
+    customer_email: "aarav@example.com",
+    product_name: "YouTube Premium",
+    message: "Please confirm slot availability for 1 month.",
+  });
+  assert.equal(enq.success, true);
 });

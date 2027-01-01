@@ -43,9 +43,16 @@ export async function PATCH(
   if (d.logo_url !== undefined) updates.logo_url = d.logo_url || null;
   if (d.availability_status !== undefined) updates.availability_status = d.availability_status;
   if (d.is_featured !== undefined) updates.is_featured = d.is_featured;
+  if (d.is_best_seller !== undefined) updates.is_best_seller = d.is_best_seller;
+  if (d.popularity_score !== undefined) updates.popularity_score = d.popularity_score;
   if (d.is_student_offer !== undefined) updates.is_student_offer = d.is_student_offer;
   if (d.offer_label !== undefined) updates.offer_label = d.offer_label || null;
   if (d.authorization_note !== undefined) updates.authorization_note = d.authorization_note || null;
+  if (d.activation_method !== undefined) updates.activation_method = d.activation_method || null;
+  if (d.activation_instructions !== undefined) updates.activation_instructions = d.activation_instructions || null;
+  if (d.warranty_info !== undefined) updates.warranty_info = d.warranty_info || null;
+  if (d.important_notes !== undefined) updates.important_notes = d.important_notes || null;
+  if (d.external_links !== undefined) updates.external_links = d.external_links;
   if (d.is_published !== undefined) updates.is_published = d.is_published;
   if (d.sort_order !== undefined) updates.sort_order = d.sort_order;
 

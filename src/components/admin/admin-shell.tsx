@@ -10,6 +10,7 @@ import {
   Layers,
   LayoutDashboard,
   Menu,
+  MessageSquare,
   Package,
   Percent,
   Settings,
@@ -36,6 +37,7 @@ export const ADMIN_NAV_ITEMS = [
   { label: "Subscription Plans", href: "/admin/plans", icon: Layers },
   { label: "Offers & Discounts", href: "/admin/offers", icon: Percent },
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
+  { label: "Enquiries", href: "/admin/enquiries", icon: MessageSquare },
   { label: "Payment Verification", href: "/admin/payments", icon: BadgeCheck },
   { label: "Customers", href: "/admin/customers", icon: Users },
   { label: "Website Settings", href: "/admin/settings", icon: Settings },
@@ -66,8 +68,8 @@ function SidebarNav({
             className={cn(
               "flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-all duration-200",
               isActive
-                ? "bg-[#6D9FE8] font-semibold text-white shadow-[4px_6px_14px_rgba(109,159,232,0.3)]"
-                : "text-muted-foreground hover:bg-[#F7F6F2] hover:text-foreground"
+                ? "bg-primary font-semibold text-white shadow-[4px_6px_14px_rgba(29,95,214,0.28)]"
+                : "text-muted-foreground hover:bg-[#F4F7FC] hover:text-foreground"
             )}
           >
             <Icon className="size-4 shrink-0" aria-hidden="true" />
